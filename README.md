@@ -45,7 +45,7 @@ David Francisco Sigsi Brito (analista).
 | MER-02 | Entidad-relación conceptual| [base_de_datos](docs/diseno/diagramas/base_de_datos) |
 | MER-01 | Modelo lógico  | [base_de_datos](docs/diseno/diagramas/base_de_datos) |
 | DCOMP-01 | Componentes UML | [componentes](docs/diseno/diagramas/componentes) |
-| DD-01 | Despliegue | [despliegue](docs/diseno/diagramas/despliegue) · [Canva](https://www.canva.com/design/DAHcnFmNtCQ/edit) |
+| DD-01 | Despliegue | [despliegue](docs/diseno/diagramas/despliegue) · [Canva](https://canva.link/qsr0lbo0l5dpp7o) |
 | DS-01 | Secuencia (informe mensual y comisión) | [secuencia](docs/diseno/diagramas/secuencia) |
 | PANT-01 a PANT-06 | Pantallas | [ui](docs/diseno/ui) · [Figma](https://www.figma.com/design/mhSaQyayaerJ2UDiCxxRRV) |
 
