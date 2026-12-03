@@ -1,0 +1,14 @@
+# Contraseñas y configuración local (nunca se suben)
+.env
+*.env
+# Archivos temporales de Word y del sistema
+~$*
+*.tmp
+.DS_Store
+Thumbs.db
+desktop.ini
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
