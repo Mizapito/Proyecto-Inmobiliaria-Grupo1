@@ -20,7 +20,7 @@ David Francisco Sigsi Brito (analista).
 | Qué | Enlace |
 |---|---|
 | Repositorio | https://github.com/Mizapito/Proyecto-Inmobiliaria-Grupo1 |
-| Jira (tablero SCRUM: épicas, requisitos y cambios) | https://proyecto-inmobiliaria-grupo1.atlassian.net/jira/software/projects/SCRUM/boards |
+| Jira (tablero SCRUM: épicas, requisitos y cambios) | https://id.atlassian.com/invite/p/jira-software?id=DyynNiUdQ72YpsqlvS0dKA |
 | Pantallas PANT-01 a PANT-06 (Figma, editable) | https://www.figma.com/design/mhSaQyayaerJ2UDiCxxRRV |
 | Diagrama de despliegue DD-01 (Canva, editable) | https://www.canva.com/design/DAHcnFmNtCQ/edit |
 | Todos los diagramas (.drawio y .png) | [docs/diseno/diagramas](docs/diseno/diagramas) |
