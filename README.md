@@ -33,7 +33,7 @@ David Francisco Sigsi Brito (analista).
 | Acta de inicio (firmada) | v1.1 | [docs/acta/Grupo1_Acta_Inicio_v1.1_Firmada.pdf](docs/acta/Grupo1_Acta_Inicio_v1.1_Firmada.pdf) |
 | SRS (requisitos, ISO/IEC/IEEE 29148) | v1.1 | [docs/srs/Grupo1_SRS_v1.1.pdf](docs/srs/Grupo1_SRS_v1.1.pdf) |
 | DAS (análisis del sistema) | v1 | [docs/DAS_Grupo1.pdf](docs/DAS_Grupo1.pdf) |
-| DADS (arquitectura y diseño) | v1 | [docs/diseno/Grupo1_DADS.pdf](docs/diseno/Grupo1_DADS.pdf) |
+| DADS (arquitectura y diseño) | v1 | [docs/diseno/Grupo1_DADS.pdf](docs/diseno/DADS_Grupo1.pdf) |
 
 ## Diagramas
 
