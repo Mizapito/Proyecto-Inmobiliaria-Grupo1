@@ -22,7 +22,7 @@ David Francisco Sigsi Brito (analista).
 | Repositorio | https://github.com/Mizapito/Proyecto-Inmobiliaria-Grupo1 |
 | Jira (tablero SCRUM: épicas, requisitos y cambios) | https://id.atlassian.com/invite/p/jira-software?id=DyynNiUdQ72YpsqlvS0dKA |
 | Pantallas PANT-01 a PANT-06 (Figma) | https://www.figma.com/design/mhSaQyayaerJ2UDiCxxRRV |
-| Diagrama de despliegue DD-01 (Canva) | https://canva.link/wq5k1na427nls7v|
+| Diagrama de despliegue DD-01 (Canva) | https://canva.link/wq5k1na427nls7v |
 | Todos los diagramas (.drawio y .png) | [docs/diseno/diagramas](docs/diseno/diagramas) |
 | Prototipos en HTML | [docs/diseno/ui](docs/diseno/ui) |
 
@@ -47,7 +47,7 @@ David Francisco Sigsi Brito (analista).
 | MER-02 | Entidad-relación conceptual | [base_de_datos](docs/diseno/diagramas/base_de_datos) |
 | MER-01 | Modelo lógico | [base_de_datos](docs/diseno/diagramas/base_de_datos) |
 | DCOMP-01 | Componentes UML | [componentes](docs/diseno/diagramas/componentes) |
-| DD-01 | Despliegue | [despliegue](docs/diseno/diagramas/despliegue) · [Canva] (https://canva.link/wq5k1na427nls7v ) |
+| DD-01 | Despliegue | [despliegue](docs/diseno/diagramas/despliegue) · [Canva](https://canva.link/wq5k1na427nls7v) |
 | DS-01 a DS-05 | Secuencia UML (una por rol: administrador, propietario, contador, inquilino, administrador externo) | [secuencia](docs/diseno/diagramas/secuencia) |
 | PANT-01 a PANT-06 | Pantallas principales | [ui](docs/diseno/ui) · [Figma](https://www.figma.com/design/mhSaQyayaerJ2UDiCxxRRV) |
 | Prototipo navegable | Todas las pantallas del sistema por rol | [Figma · Prototipo por rol](https://www.figma.com/design/mhSaQyayaerJ2UDiCxxRRV?node-id=57-2) |
