@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="css/estilos.css">
+  <title>Inmuebles · Gestión Inmobiliaria</title>
+</head>
+<body>
+  <!-- PANT-02 / PROP-02 / ADM-04 · RF-04, RF-05, RNF-01, CR-05 -->
+  <div id="menu"></div>
+  <main class="contenido">
+    <h1 class="titulo">Inmuebles</h1>
+    <p class="subtitulo" id="subtitulo">Registra y consulta tus inmuebles. Solo ves los tuyos (también los que compartes como copropietario).</p>
+    <div id="mensaje" hidden></div>
+
+    <section class="tarjeta">
+      <div class="d-flex flex-wrap align-items-end gap-3 mb-3">
+        <div><label class="form-label" for="buscar">Buscar</label><input class="form-control" id="buscar" placeholder="Buscar por nombre o ubicación"></div>
+        <div><label class="form-label" for="filtroModalidad">Modalidad</label>
+          <select class="form-select" id="filtroModalidad"><option value="">Todas</option><option value="TRADICIONAL">Tradicional</option><option value="TEMPORAL">Temporal</option></select></div>
+        <button class="btn btn-inmo ms-auto" id="btnNuevo" hidden onclick="abrirFormulario()">+ Nuevo inmueble</button>
+      </div>
+      <div class="table-responsive"><table class="tabla">
+        <thead><tr><th>Nombre</th><th>Ubicación</th><th>m²</th><th>Precio</th><th>Modalidad</th><th>Amoblado</th><th>Propietarios</th><th></th></tr></thead>
+        <tbody id="tabla"></tbody></table></div>
+    </section>
+
+    <!-- Registrar / editar (formulario en la misma página, como en el Figma) -->
+    <section class="tarjeta" id="tarjetaForm" hidden>
+      <h2 id="tituloForm">Nuevo inmueble</h2>
+      <form id="formInmueble" class="row g-3">
+        <input type="hidden" id="idInmueble">
+        <div class="col-md-4"><label class="form-label">Nombre *</label><input class="form-control" id="nombre" required maxlength="150"></div>
+        <div class="col-md-4"><label class="form-label">Ubicación *</label><input class="form-control" id="ubicacion" required maxlength="255"></div>
+        <div class="col-md-4"><label class="form-label">Metros cuadrados *</label><input class="form-control" id="metros_cuadrados" type="number" step="0.01" min="0.01" required></div>
+        <div class="col-md-4"><label class="form-label">Precio de adquisición (USD) *</label><input class="form-control" id="precio" type="number" step="0.01" min="0" required></div>
+        <div class="col-md-4"><label class="form-label">Año de adquisición *</label><input class="form-control" id="anio_adquisicion" type="number" min="1900" data-entero data-anio-hasta-hoy required></div>
+        <div class="col-md-4" id="bloqueModalidad"><label class="form-label">Modalidad *</label>
+          <select class="form-select" id="modalidad_actual"><option value="TRADICIONAL">Renta tradicional</option><option value="TEMPORAL">Renta temporal</option></select>
+          <div class="form-text">Tradicional o temporal</div></div>
+        <div class="col-md-4"><label class="form-label">Amoblado *</label>
+          <select class="form-select" id="es_amoblado"><option value="false">No</option><option value="true">Sí</option></select></div>
+        <div class="col-md-4" id="bloqueDueno" hidden><label class="form-label">Propietario *</label><select class="form-select" id="id_propietario" required></select></div>
+        <div class="col-md-4"><label class="form-label">Características</label><input class="form-control" id="caracteristicas_infra" placeholder="Ej: 3 habitaciones, 2 baños, parqueadero"></div>
+        <div class="col-12 d-flex justify-content-end gap-2">
+          <button type="button" class="btn btn-cancelar" onclick="mostrarTarjeta('tarjetaForm', false)">Cancelar</button>
+          <button class="btn btn-inmo" type="submit">Guardar inmueble</button></div>
+      </form>
+    </section>
+
+    <!-- Historial de modalidades (RF-05) y copropietarios (CR-05) -->
+    <section class="tarjeta" id="tarjetaHistorial" hidden>
+      <div class="d-flex justify-content-between align-items-start">
+        <h2 id="tituloHistorial"></h2>
+        <button class="btn btn-borde" onclick="mostrarTarjeta('tarjetaHistorial', false)">Cerrar</button>
+      </div>
+      <p class="mb-2"><b>Propietarios:</b> <span id="detPropietarios"></span></p>
+      <div id="bloqueCambio" class="row g-2 align-items-end mb-3">
+        <div class="col-sm-4"><label class="form-label">Cambiar modalidad a</label>
+          <select class="form-select" id="nuevaModalidad"><option value="TRADICIONAL">Renta tradicional</option><option value="TEMPORAL">Renta temporal</option></select></div>
+        <div class="col-sm-5"><label class="form-label">Observación</label><input class="form-control" id="obsModalidad"></div>
+        <div class="col-sm-3"><button class="btn btn-inmo w-100" onclick="cambiarModalidad()">Cambiar modalidad</button></div>
+      </div>
+      <div id="bloqueCopropietario" class="row g-2 align-items-end mb-3" hidden>
+        <div class="col-sm-9"><label class="form-label">Agregar copropietario</label><select class="form-select" id="nuevoCopropietario"></select></div>
+        <div class="col-sm-3"><button class="btn btn-cancelar w-100" onclick="agregarCopropietario()">Agregar</button></div>
+      </div>
+      <table class="tabla"><thead><tr><th>Modalidad</th><th>Desde</th><th>Hasta</th><th>Observación</th></tr></thead><tbody id="tablaHistorial"></tbody></table>
+    </section>
+    <div class="pie-pantalla" id="pie">PROP-02 · Inmuebles</div>
+  </main>
+
+  <script src="bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="js/cliente_http/api.js"></script>
+  <script src="js/menu.js"></script>
+  <script src="js/proceso.js"></script>
+  <script src="js/validacion.js"></script>
+  <script>
+    let yo = null, inmuebles = [], idDetalle = null;
+    const CAMPOS = ["nombre", "ubicacion", "metros_cuadrados", "precio", "anio_adquisicion", "caracteristicas_infra"];
+    const puedeEditar = () => yo.rol === "ADMIN" || yo.rol === "PROPIETARIO";
+
+    async function cargar() {
+      inmuebles = await api("GET", "/inmuebles");
+      pintar();
+    }
+
+    function pintar() {
+      const texto = document.getElementById("buscar").value.toLowerCase();
+      const modalidad = document.getElementById("filtroModalidad").value;
+      const lista = inmuebles.filter((i) => (!modalidad || i.modalidad_actual === modalidad)
+        && (i.nombre + " " + i.ubicacion).toLowerCase().includes(texto));
+      document.getElementById("tabla").innerHTML = lista.map((i) => `
+        <tr>
+          <td>${seguro(i.nombre)}</td><td>${seguro(i.ubicacion)}</td><td>${Number(i.metros_cuadrados)}</td>
+          <td>${usd(i.precio)}</td><td>${chipModalidad(i.modalidad_actual)}</td><td>${i.es_amoblado ? "Sí" : "No"}</td>
+          <td>${seguro(i.propietarios)}</td>
+          <td class="acciones">
+            ${puedeEditar() ? `<button class="btn btn-borde" onclick="abrirFormulario(${i.id})">Editar</button>` : ""}
+            <button class="btn btn-borde" onclick="verHistorial(${i.id})">Historial</button>
+            ${i.es_amoblado ? `<a class="btn btn-borde" href="inventario.html?inmueble=${i.id}">Inventario</a>` : ""}
+          </td>
+        </tr>`).join("") || '<tr><td colspan="8" class="text-secondary">No hay inmuebles para mostrar</td></tr>';
+    }
+
+    function abrirFormulario(id) {
+      const i = inmuebles.find((x) => x.id === id);
+      document.getElementById("formInmueble").reset();
+      document.getElementById("idInmueble").value = i ? i.id : "";
+      document.getElementById("tituloForm").textContent = i ? `Editar inmueble · ${i.nombre}` : "Nuevo inmueble";
+      document.getElementById("bloqueModalidad").hidden = !!i;    // la modalidad se cambia en «Historial» (RF-05)
+      document.getElementById("bloqueDueno").hidden = !!i || yo.rol !== "ADMIN";
+      if (i) {
+        CAMPOS.forEach((c) => (document.getElementById(c).value = i[c] || ""));
+        document.getElementById("es_amoblado").value = String(i.es_amoblado);
+      }
+      mostrarTarjeta("tarjetaForm");
+    }
+
+    document.getElementById("formInmueble").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const datos = {};
+      CAMPOS.forEach((c) => (datos[c] = document.getElementById(c).value));
+      datos.es_amoblado = document.getElementById("es_amoblado").value === "true";
+      const id = document.getElementById("idInmueble").value;
+      try {
+        if (id) {
+          await api("PUT", "/inmuebles/" + id, datos);
+        } else {
+          datos.modalidad_actual = document.getElementById("modalidad_actual").value;
+          if (yo.rol === "ADMIN") datos.id_propietario = Number(document.getElementById("id_propietario").value);
+          await api("POST", "/inmuebles", datos);
+        }
+        mostrarTarjeta("tarjetaForm", false);
+        mostrarMensaje("Inmueble guardado", "success");
+        cargar();
+      } catch (err) { Validacion.mostrarError(e.target, err); }
+    });
+
+    async function verHistorial(id) {
+      idDetalle = id;
+      const i = await api("GET", "/inmuebles/" + id);
+      const historial = await api("GET", `/inmuebles/${id}/historial`);
+      document.getElementById("tituloHistorial").textContent = "Historial de modalidades · " + i.nombre;
+      document.getElementById("detPropietarios").textContent = i.propietarios;
+      document.getElementById("bloqueCambio").hidden = !puedeEditar();
+      document.getElementById("bloqueCopropietario").hidden = yo.rol !== "ADMIN";
+      document.getElementById("nuevaModalidad").value = i.modalidad_actual === "TEMPORAL" ? "TRADICIONAL" : "TEMPORAL";
+      document.getElementById("tablaHistorial").innerHTML = historial.map((h) => `
+        <tr><td>${chipModalidad(h.modalidad)}</td><td>${fechaCorta(h.fecha_inicio)}</td><td>${h.fecha_fin ? fechaCorta(h.fecha_fin) : "Vigente"}</td><td>${seguro(h.observacion)}</td></tr>`).join("");
+      mostrarTarjeta("tarjetaHistorial");
+    }
+
+    async function cambiarModalidad() {
+      try {
+        await api("PUT", `/inmuebles/${idDetalle}/modalidad`, {
+          modalidad: document.getElementById("nuevaModalidad").value,
+          observacion: document.getElementById("obsModalidad").value,
+        });
+        mostrarMensaje("Modalidad cambiada. Registra el nuevo contrato en Contratos.", "success");
+        await cargar();
+        verHistorial(idDetalle);
+      } catch (err) { mostrarMensaje(err.message); }
+    }
+
+    async function agregarCopropietario() {
+      try {
+        await api("POST", `/inmuebles/${idDetalle}/propietarios`, { id_propietario: Number(document.getElementById("nuevoCopropietario").value) });
+        await cargar();
+        verHistorial(idDetalle);
+      } catch (err) { mostrarMensaje(err.message); }
+    }
+
+    document.getElementById("buscar").addEventListener("input", pintar);
+    document.getElementById("filtroModalidad").addEventListener("change", pintar);
+
+    (async () => {
+      yo = await cargarMenu();
+      if (!yo) return;
+      document.getElementById("btnNuevo").hidden = !puedeEditar();
+      if (yo.rol === "CONTADOR") document.getElementById("subtitulo").textContent = "Inmuebles de los propietarios que te asignaron. Solo puedes consultarlos.";
+      if (yo.rol === "ADMIN") {
+        document.getElementById("subtitulo").textContent = "Todos los inmuebles del sistema y sus propietarios.";
+        document.getElementById("pie").textContent = "ADM-04 · Inmuebles";
+        const propietarios = (await api("GET", "/usuarios?rol=PROPIETARIO")).filter((p) => p.activo)
+          .map((p) => ({ id: p.id, nombre: `${p.nombres} ${p.apellidos}` }));
+        document.getElementById("id_propietario").innerHTML = opciones(propietarios, "id", "nombre");
+        document.getElementById("nuevoCopropietario").innerHTML = opciones(propietarios, "id", "nombre");
+      }
+      cargar();
+    })();
+  </script>
+</body>
+</html>

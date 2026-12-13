@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="css/estilos.css">
+  <title>Inicio · Gestión Inmobiliaria</title>
+</head>
+<body>
+  <!-- PROP-01 / CONT-01 / ADM-01 · RF-02 -->
+  <div id="menu"></div>
+  <main class="contenido">
+    <h1 class="titulo">Inicio</h1>
+    <p class="subtitulo" id="subtitulo"></p>
+    <div id="avisoContador" class="aviso-info mb-3" hidden></div>
+    <div class="row g-3 mb-3" id="kpis"></div>
+
+    <section class="tarjeta" id="bloqueInmuebles" hidden>
+      <h2>Mis inmuebles este mes</h2>
+      <div class="table-responsive"><table class="tabla">
+        <thead><tr><th>Inmueble</th><th>Modalidad</th><th>Ingreso</th><th>Egresos del propietario</th><th>Utilidad neta</th><th></th></tr></thead>
+        <tbody id="tablaInmuebles"></tbody></table></div>
+      <p class="small text-secondary mt-2 mb-0">El ingreso de renta temporal (informe del administrador externo y su comisión) se suma en el Incremento 2.</p>
+    </section>
+
+    <section class="tarjeta" id="bloquePropietarios" hidden>
+      <h2>Mis propietarios asignados</h2>
+      <div class="table-responsive"><table class="tabla">
+        <thead><tr><th>Propietario</th><th>Inmuebles</th><th></th></tr></thead>
+        <tbody id="tablaPropietarios"></tbody></table></div>
+    </section>
+
+    <div class="pie-pantalla" id="pie"></div>
+  </main>
+  <script src="bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="js/cliente_http/api.js"></script>
+  <script src="js/menu.js"></script>
+  <script src="js/proceso.js"></script>
+  <script>
+    const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+    const hoy = new Date();
+    const delMes = (iso) => iso && Number(iso.slice(0, 4)) === hoy.getFullYear() && Number(iso.slice(5, 7)) === hoy.getMonth() + 1;
+    const kpi = (etiqueta, valor, nota = "", clase = "") => `
+      <div class="col-6 col-lg-3"><div class="kpi"><div class="etiqueta">${etiqueta}</div>
+        <div class="valor ${clase}">${valor}</div><div class="nota">${nota}</div></div></div>`;
+
+    (async () => {
+      const yo = await cargarMenu();
+      if (!yo) return;
+      const mes = `${MESES[hoy.getMonth()]} de ${hoy.getFullYear()}`;
+      const [inmuebles, cobros, egresos] = await Promise.all([api("GET", "/inmuebles"), api("GET", "/cobros"), api("GET", "/egresos")]);
+      const cobrosMes = cobros.filter((c) => delMes(c.fecha_pago));
+      const egresosMes = egresos.filter((e) => delMes(e.fecha_egreso));
+      const temporal = inmuebles.filter((i) => i.modalidad_actual === "TEMPORAL").length;
+
+      if (yo.rol === "CONTADOR") {
+        document.getElementById("subtitulo").textContent = "Trabajas solo con los propietarios que te asignó el administrador del sistema.";
+        const propietarios = await api("GET", "/propietarios");
+        const aviso = document.getElementById("avisoContador");
+        aviso.hidden = false;
+        aviso.textContent = `Tienes ${propietarios.length} propietario(s) asignado(s): ${propietarios.map((p) => p.nombre).join(", ") || "ninguno"}. No ves los datos de otros propietarios.`;
+        document.getElementById("kpis").innerHTML =
+          kpi("Propietarios asignados", propietarios.length) +
+          kpi(`Cobros registrados (${MESES[hoy.getMonth()].slice(0, 3)}.)`, cobrosMes.length, "Renta y garantía", "valor-verde") +
+          kpi(`Egresos registrados (${MESES[hoy.getMonth()].slice(0, 3)}.)`, egresosMes.length, "", "valor-rojo") +
+          kpi("Inmuebles que atiendes", inmuebles.length, `${inmuebles.length - temporal} tradicional · ${temporal} temporal`);
+        document.getElementById("bloquePropietarios").hidden = false;
+        document.getElementById("tablaPropietarios").innerHTML = propietarios.map((p) => {
+          const suyos = inmuebles.filter((i) => i.propietarios.includes(p.nombre));
+          const t = suyos.filter((i) => i.modalidad_actual === "TEMPORAL").length;
+          return `<tr><td>${seguro(p.nombre)}</td><td>${suyos.length} (${suyos.length - t} tradicional · ${t} temporal)</td>
+            <td class="acciones"><a class="btn btn-borde" href="ingresos_egresos.html">Ingresos y egresos</a> <a class="btn btn-borde" href="contratos.html">Contratos</a></td></tr>`;
+        }).join("") || '<tr><td colspan="3" class="text-secondary">El administrador todavía no te asigna propietarios</td></tr>';
+        document.getElementById("pie").textContent = "CONT-01 · Contador";
+        return;
+      }
+
+      const ingresos = cobrosMes.reduce((s, c) => s + Number(c.monto), 0);
+      const gastos = egresosMes.filter((e) => e.asumido_por === "PROPIETARIO").reduce((s, e) => s + Number(e.monto), 0);
+      document.getElementById("subtitulo").textContent = yo.rol === "ADMIN"
+        ? `Resumen de todos los inmuebles del sistema en ${mes}.` : `Resumen de tus inmuebles en ${mes}.`;
+      let primero = kpi(yo.rol === "ADMIN" ? "Inmuebles en el sistema" : "Mis inmuebles", inmuebles.length,
+                        `${inmuebles.length - temporal} tradicional · ${temporal} temporal`);
+      if (yo.rol === "ADMIN") {
+        const usuarios = await api("GET", "/usuarios");
+        primero = kpi("Usuarios activos", usuarios.filter((u) => u.activo).length,
+                      `${usuarios.filter((u) => u.rol === "PROPIETARIO").length} propietarios · ${usuarios.filter((u) => u.rol === "CONTADOR").length} contadores`) + primero;
+      }
+      document.getElementById("kpis").innerHTML = primero +
+        kpi("Ingresos del mes", usd(ingresos), "Cobros de renta y garantía", "valor-verde") +
+        kpi("Egresos del mes", usd(gastos), "Los que asume el propietario", "valor-rojo") +
+        (yo.rol === "ADMIN" ? "" : kpi("Utilidad neta", usd(ingresos - gastos), "Ingresos − egresos", "valor-teal"));
+
+      document.getElementById("bloqueInmuebles").hidden = false;
+      document.querySelector("#bloqueInmuebles h2").textContent = yo.rol === "ADMIN" ? "Inmuebles este mes" : "Mis inmuebles este mes";
+      document.getElementById("tablaInmuebles").innerHTML = inmuebles.map((i) => {
+        const ing = cobrosMes.filter((c) => c.id_inmueble === i.id).reduce((s, c) => s + Number(c.monto), 0);
+        const egr = egresosMes.filter((e) => e.id_inmueble === i.id && e.asumido_por === "PROPIETARIO").reduce((s, e) => s + Number(e.monto), 0);
+        return `<tr><td>${seguro(i.nombre)}</td><td>${chipModalidad(i.modalidad_actual)}</td><td>${usd(ing)}</td><td>${usd(egr)}</td>
+          <td>${usd(ing - egr)}</td><td class="acciones"><a class="btn btn-borde" href="inmuebles.html">Ver</a></td></tr>`;
+      }).join("") || '<tr><td colspan="6" class="text-secondary">Todavía no hay inmuebles</td></tr>';
+      document.getElementById("pie").textContent = yo.rol === "ADMIN" ? "ADM-01 · Administrador" : "PROP-01 · Propietario";
+    })();
+  </script>
+</body>
+</html>

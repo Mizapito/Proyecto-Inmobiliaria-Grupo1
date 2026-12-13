@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="css/estilos.css">
+  <title>Inquilinos · Gestión Inmobiliaria</title>
+</head>
+<body>
+  <!-- Inquilinos · RF-06 · ficha de persona natural o empresa (CR-06, RNF-01) -->
+  <div id="menu"></div>
+  <main class="contenido">
+    <h1 class="titulo">Inquilinos</h1>
+    <p class="subtitulo">Fichas de los inquilinos de renta tradicional, como persona natural o empresa.</p>
+    <div id="mensaje" hidden></div>
+    <div class="guia" id="guia" hidden></div>
+
+    <section class="tarjeta">
+      <h2>Mis inquilinos</h2>
+      <div class="table-responsive"><table class="tabla">
+        <thead><tr><th>Nombre</th><th>Tipo</th><th>Identificación</th><th>Correo</th><th>Teléfono</th><th id="colPropietario" hidden>Propietario</th><th></th></tr></thead>
+        <tbody id="tabla"></tbody>
+      </table></div>
+      <div class="d-flex justify-content-end gap-2 mt-3"><button class="btn btn-inmo" onclick="abrir()">+ Registrar inquilino</button></div>
+    </section>
+
+    <section class="tarjeta" id="tarjetaForm" hidden>
+      <h2 id="tituloForm"></h2>
+      <form id="formPersona" class="row g-3">
+        <input type="hidden" id="idPersona">
+        <div class="col-md-4"><label class="form-label">Tipo *</label>
+          <select class="form-select" id="tipo_persona"><option value="NATURAL">Persona natural</option><option value="EMPRESA">Empresa</option></select></div>
+        <div class="col-md-4"><label class="form-label">Documento *</label>
+          <select class="form-select" id="tipo_identificacion"><option value="CEDULA">Cédula</option><option value="RUC">RUC</option><option value="PASAPORTE">Pasaporte</option></select></div>
+        <div class="col-md-4"><label class="form-label">Número *</label><input class="form-control" id="identificacion" required data-tipo="identificacion" data-doc="tipo_identificacion">
+          <div class="form-text">Cédula: 10 números · RUC: 13 números · Pasaporte: letras y números</div></div>
+        <div class="col-md-6"><label class="form-label" id="etiquetaNombres">Nombres *</label><input class="form-control" id="nombres" required maxlength="100"></div>
+        <div class="col-md-6" id="bloqueApellidos"><label class="form-label">Apellidos *</label><input class="form-control" id="apellidos" required maxlength="100"></div>
+        <div class="col-md-4"><label class="form-label">Correo electrónico *</label><input class="form-control" id="correo" type="email" required maxlength="150"></div>
+        <div class="col-md-4"><label class="form-label">Teléfono</label><input class="form-control" id="telefono" data-tipo="telefono"></div>
+        <div class="col-md-4"><label class="form-label">Dirección</label><input class="form-control" id="direccion" maxlength="255"></div>
+        <div class="col-md-4" id="bloqueDueno"><label class="form-label">Propietario *</label><select class="form-select" id="id_propietario" required></select></div>
+        <div class="col-12 d-flex justify-content-end gap-2">
+          <button type="button" class="btn btn-cancelar" onclick="mostrarTarjeta('tarjetaForm', false)">Cancelar</button>
+          <button class="btn btn-inmo" type="submit">Guardar</button></div>
+      </form>
+    </section>
+    <div class="pie-pantalla">Inquilinos</div>
+  </main>
+
+  <script src="bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="js/cliente_http/api.js"></script>
+  <script src="js/menu.js"></script>
+  <script src="js/proceso.js"></script>
+  <script src="js/validacion.js"></script>
+  <script>const RUTA = "/inquilinos"; const NOMBRE = "inquilino";</script>
+  <script src="js/personas.js"></script>
+</body>
+</html>
