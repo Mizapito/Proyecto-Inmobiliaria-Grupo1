@@ -1,0 +1,27 @@
+CV-08 · PDF de contratos · 07/12/2026 15:16 · contrato tradicional id=1 (Departamento Cumbayá, dueño Carlos Pérez)
+
+Paso 1a · Word renombrado a .pdf (contenido ZIP, no PDF)
+{"error":"El contenido del archivo no corresponde a su formato"}
+  -> HTTP 400
+Paso 1b · Archivo .docx
+{"error":"Formato no permitido. Solo se acepta: PDF"}
+  -> HTTP 400
+
+Paso 2 · PDF válido
+{"mensaje":"PDF del contrato guardado"}
+  -> HTTP 201
+Archivo guardado en el volumen /data/documentos:
+total 8
+-rw-r--r-- 1 www-data www-data  15 21:46 b0722a4a0287412bb5dc53ebf2c7ffc3.pdf
+-rw-r--r-- 1 www-data www-data 193 20:16 dbb342b63e2f4517a4d5f899e22c40f8.pdf
+SHA-256 del PDF subido: e5a636ac00ea3c175d3193c5d05df60ded156dd466043c70d254507ec277e4c2
+
+Paso 3 · Descargas
+Sin sesión -> HTTP 401
+Jorge Vera (otro propietario) -> HTTP 403
+Ana Torres (contadora asignada a Carlos) -> HTTP 200
+Carlos Pérez (dueño) -> HTTP 200, SHA-256 e5a636ac00ea3c175d3193c5d05df60ded156dd466043c70d254507ec277e4c2
+
+Paso 4 · docker compose restart (RNF-05)
+Contenedores reiniciados: 3
+Carlos Pérez después del reinicio -> HTTP 200, SHA-256 e5a636ac00ea3c175d3193c5d05df60ded156dd466043c70d254507ec277e4c2

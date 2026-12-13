@@ -1,0 +1,40 @@
+Suite completa · 07/12/2026 15:15
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-8.4.2, pluggy-1.7.0 -- /usr/local/bin/python
+rootdir: /app
+configfile: pytest.ini
+testpaths: tests
+collecting ... collected 30 items
+
+tests/test_cv06_acceso_roles.py::test_sin_sesion_responde_401 PASSED     [  3%]
+tests/test_cv06_acceso_roles.py::test_login_correcto_devuelve_rol PASSED [  6%]
+tests/test_cv06_acceso_roles.py::test_login_con_clave_mala_responde_401 PASSED [ 10%]
+tests/test_cv06_acceso_roles.py::test_contrasenas_guardadas_con_bcrypt PASSED [ 13%]
+tests/test_cv06_acceso_roles.py::test_solo_el_admin_gestiona_usuarios PASSED [ 16%]
+tests/test_cv06_acceso_roles.py::test_admin_crea_y_desactiva_contador PASSED [ 20%]
+tests/test_cv06_acceso_roles.py::test_identificacion_repetida_responde_409 PASSED [ 23%]
+tests/test_cv06_acceso_roles.py::test_login_queda_en_bitacora PASSED     [ 26%]
+tests/test_cv07_confidencialidad.py::test_cada_propietario_ve_solo_lo_suyo PASSED [ 30%]
+tests/test_cv07_confidencialidad.py::test_copropietaria_ve_el_inmueble_compartido PASSED [ 33%]
+tests/test_cv07_confidencialidad.py::test_contadora_ve_solo_propietarios_asignados PASSED [ 36%]
+tests/test_cv07_confidencialidad.py::test_admin_ve_todo PASSED           [ 40%]
+tests/test_cv07_confidencialidad.py::test_url_directa_a_inmueble_ajeno_responde_403 PASSED [ 43%]
+tests/test_cv07_confidencialidad.py::test_no_puede_modificar_inmueble_ajeno PASSED [ 46%]
+tests/test_i1_parte2.py::test_rf06_ficha_inquilino_natural_y_empresa PASSED [ 50%]
+tests/test_i1_parte2.py::test_rf06_validaciones PASSED                   [ 53%]
+tests/test_i1_parte2.py::test_rf14_cuatro_operaciones PASSED             [ 56%]
+tests/test_i1_parte2.py::test_rf08_registro_y_consulta_contrato PASSED   [ 60%]
+tests/test_i1_parte2.py::test_rf08_fechas_y_aviso_invalidos PASSED       [ 63%]
+tests/test_i1_parte2.py::test_rf08_inquilino_de_otro_propietario PASSED  [ 66%]
+tests/test_i1_parte2.py::test_rf09_pdf_carga_rechazo_y_descarga PASSED   [ 70%]
+tests/test_i1_parte2.py::test_rf15_porcentajes_y_administrador_nuevo PASSED [ 73%]
+tests/test_i1_parte2.py::test_rf11_rf12_inventario_historial_y_totales PASSED [ 76%]
+tests/test_i1_parte2.py::test_rf19_cobro_renta_y_garantia PASSED         [ 80%]
+tests/test_i1_parte2.py::test_rf21_rf22_egresos_y_quien_asume PASSED     [ 83%]
+tests/test_inmuebles.py::test_propietario_registra_inmueble PASSED       [ 86%]
+tests/test_inmuebles.py::test_datos_invalidos_responden_400 PASSED       [ 90%]
+tests/test_inmuebles.py::test_contadora_no_registra_inmuebles PASSED     [ 93%]
+tests/test_inmuebles.py::test_cambio_de_modalidad_guarda_historial PASSED [ 96%]
+tests/test_inmuebles.py::test_admin_agrega_copropietario PASSED          [100%]
+
+============================= 30 passed in 31.86s ==============================

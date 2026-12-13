@@ -1,0 +1,57 @@
+# Sistema Web de Gestión Inmobiliaria · Grupo 1 · Incremento 1
+# Un solo comando levanta todo (RNF-06):   docker compose up -d --build
+# Solo se publica el puerto 8080 del frontend (RNF-12): no usa 80/443
+# ni toca el Apache2 del servidor.
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-inmobiliaria}
+      POSTGRES_USER: ${POSTGRES_USER:-inmobiliaria}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-inmobiliaria}
+    volumes:
+      - pgdata:/var/lib/postgresql/data          # RNF-05: los datos sobreviven a reinicios
+      # Los scripts corren SOLO la primera vez (base vacía), en este orden:
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./db/schema_cambios_2026-12-02.sql:/docker-entrypoint-initdb.d/02_cambios.sql:ro
+      - ./db/schema_cambio_copropietarios_2026-12-03.sql:/docker-entrypoint-initdb.d/03_copropietarios.sql:ro
+      - ./db/schema_cambio_persona_2026-12-04.sql:/docker-entrypoint-initdb.d/04_persona.sql:ro
+      - ./db/schema_cambio_validaciones_2026-12-10.sql:/docker-entrypoint-initdb.d/05_validaciones.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      retries: 20
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-inmobiliaria}:${POSTGRES_PASSWORD:-inmobiliaria}@db:5432/${POSTGRES_DB:-inmobiliaria}
+      SECRET_KEY: ${SECRET_KEY:-cambiar-esta-clave}
+      PRUEBAS_DB_ADMIN: postgresql://${POSTGRES_USER:-inmobiliaria}:${POSTGRES_PASSWORD:-inmobiliaria}@db:5432/postgres
+      SQL_DIR: /db
+    volumes:
+      - documentos:/data/documentos              # PDF fuera de la base (ADR-02)
+      - ./db:/db:ro                              # solo para correr las pruebas
+    depends_on:
+      db:
+        condition: service_healthy
+    # Sin "ports": el backend NO se publica; solo lo ve el frontend.
+
+  frontend:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    volumes:
+      - ./frontend/html:/usr/share/nginx/html:ro
+      - ./frontend/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - backend
+
+  # correo (Postfix) se agrega en el Incremento 2 junto con las alertas (RF-10).
+
+volumes:
+  pgdata:
+  documentos:

@@ -1,0 +1,16 @@
+CV-04 · Re-verificación · 07/12/2026 15:22
+
+1) Prototipo de Figma «Prototipo por rol» (página 57:2), leído con la API de Figma.
+   Pantallas encontradas: 25, todas a 1366 px de ancho:
+   LOGIN-01 a 05, PROP-01 a 08, CONT-01 a 05, ADM-01 a 07.
+   No hay una pantalla propia para la ficha de inquilino (RF-06) ni vistas de celular nuevas.
+   Resultado: sin cambios frente al 04/12/2026. INC-08 sigue abierta en el prototipo.
+
+2) Build del I1 (http://localhost:8080), como medida para INC-08:
+   - RF-06 sí tiene pantalla en la build: inquilinos.html (lista + ficha de persona o empresa).
+   - RNF-10: la pantalla se revisó a 360, 768 y 1366 px. El ancho del documento
+     (scrollWidth) fue igual al de la ventana en 360 y 768 px: no hay desplazamiento horizontal
+     de la página; las tablas se desplazan dentro de su tarjeta y a 360 px el menú
+     se abre con el botón ☰.
+   Capturas: CV-04_build_inquilinos_360px.jpg, CV-04_build_inquilinos_768px.jpg,
+   CV-06_menu_propietario.jpg (1366 px).
