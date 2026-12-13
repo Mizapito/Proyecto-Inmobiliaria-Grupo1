@@ -1,0 +1,1711 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+CAUTION: Do not modify this file unless you know what you are doing.
+ Unexpected results may occur if the code is changed deliberately.
+-->
+<dbmodel pgmodeler-ver="1.1.0-beta1" use-changelog="false" last-position="0,0" last-zoom="1" max-obj-count="46"
+	 default-schema="public" default-owner="postgres"
+	 layers="Default layer"
+	 active-layers="0"
+	 layer-name-colors="#000000"
+	 layer-rect-colors="#b4b4b4"
+	 show-layer-names="false" show-layer-rects="false">
+<database name="inmobiliaria_grupo1" encoding="UTF8" is-template="false" allow-conns="true">
+	<role name="postgres"/>
+	<tablespace name="pg_default"/>
+</database>
+
+<schema name="public" layers="0" rect-visible="true" fill-color="#e1e1e1" name-color="#000000" sql-disabled="true">
+</schema>
+
+<sequence name="usuario_id_usuario_seq" cycle="false" start="1" increment="1" min-value="1" max-value="2147483647" cache="1">
+	<schema name="public"/>
+	<role name="postgres"/>
+</sequence>
+
+<table name="usuario_sistema" layers="0" collapse-mode="1" max-obj-count="9" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="60" y="452"/>
+	<column name="id_usuario" not-null="true" sequence="public.usuario_id_usuario_seq">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="nombre_usuario" not-null="true">
+		<type name="character varying" length="120"/>
+	</column>
+	<column name="password_hash" not-null="true">
+		<type name="character varying" length="255"/>
+	</column>
+	<column name="rol" not-null="true">
+		<type name="character varying" length="20"/>
+	</column>
+	<column name="activo" not-null="true" default-value="true">
+		<type name="boolean" length="0"/>
+	</column>
+	<column name="fecha_creacion" not-null="true" default-value="CURRENT_TIMESTAMP">
+		<type name="timestamp" length="0"/>
+	</column>
+	<column name="id_persona" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="tipo_usuario" not-null="true" default-value="'SISTEMA'">
+		<type name="character varying" length="10"/>
+	</column>
+	<constraint name="chk_usuario_rol" type="ck-constr" table="public.usuario_sistema">
+			<expression> <![CDATA[((rol)::text = ANY ((ARRAY['ADMIN'::character varying, 'PROPIETARIO'::character varying, 'CONTADOR'::character varying])::text[]))]]> </expression>
+	</constraint>
+	<constraint name="pk_usuario" type="pk-constr" table="public.usuario_sistema">
+		<columns names="id_usuario" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="uq_usuario_persona" type="uq-constr" table="public.usuario_sistema">
+		<columns names="id_persona" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="uq_usuario_nombre_usuario" type="uq-constr" table="public.usuario_sistema">
+		<columns names="nombre_usuario" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="chk_usuario_tipo" type="ck-constr" table="public.usuario_sistema">
+			<expression> <![CDATA[((tipo_usuario)::text = 'SISTEMA'::text)]]> </expression>
+	</constraint>
+</table>
+
+<sequence name="inmueble_id_inmueble_seq" cycle="false" start="1" increment="1" min-value="1" max-value="2147483647" cache="1">
+	<schema name="public"/>
+	<role name="postgres"/>
+</sequence>
+
+<table name="inmueble" layers="0" collapse-mode="1" max-obj-count="14" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="530" y="60"/>
+	<column name="id_inmueble" not-null="true" sequence="public.inmueble_id_inmueble_seq">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="id_propietario" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="nombre" not-null="true">
+		<type name="character varying" length="150"/>
+	</column>
+	<column name="ubicacion" not-null="true">
+		<type name="character varying" length="255"/>
+	</column>
+	<column name="metros_cuadrados" not-null="true">
+		<type name="numeric" length="10" precision="2"/>
+	</column>
+	<column name="caracteristicas_infra">
+		<type name="text" length="0"/>
+	</column>
+	<column name="precio" not-null="true">
+		<type name="numeric" length="12" precision="2"/>
+	</column>
+	<column name="anio_adquisicion" not-null="true">
+		<type name="smallint" length="0"/>
+	</column>
+	<column name="es_amoblado" not-null="true" default-value="false">
+		<type name="boolean" length="0"/>
+	</column>
+	<column name="modalidad_actual" not-null="true">
+		<type name="character varying" length="20"/>
+	</column>
+	<column name="activo" not-null="true" default-value="true">
+		<type name="boolean" length="0"/>
+	</column>
+	<column name="fecha_registro" not-null="true" default-value="CURRENT_TIMESTAMP">
+		<type name="timestamp" length="0"/>
+	</column>
+	<constraint name="chk_inmueble_modalidad" type="ck-constr" table="public.inmueble">
+			<expression> <![CDATA[((modalidad_actual)::text = ANY ((ARRAY['TRADICIONAL'::character varying, 'TEMPORAL'::character varying])::text[]))]]> </expression>
+	</constraint>
+	<constraint name="chk_inmueble_precio" type="ck-constr" table="public.inmueble">
+			<expression> <![CDATA[(precio >= (0)::numeric)]]> </expression>
+	</constraint>
+	<constraint name="chk_inmueble_m2" type="ck-constr" table="public.inmueble">
+			<expression> <![CDATA[(metros_cuadrados > (0)::numeric)]]> </expression>
+	</constraint>
+	<constraint name="pk_inmueble" type="pk-constr" table="public.inmueble">
+		<columns names="id_inmueble" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<sequence name="historial_modalidad_id_historial_seq" cycle="false" start="1" increment="1" min-value="1" max-value="2147483647" cache="1">
+	<schema name="public"/>
+	<role name="postgres"/>
+</sequence>
+
+<table name="historial_modalidad" layers="0" collapse-mode="1" max-obj-count="7" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="530" y="690"/>
+	<column name="id_historial" not-null="true" sequence="public.historial_modalidad_id_historial_seq">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="id_inmueble" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="modalidad" not-null="true">
+		<type name="character varying" length="20"/>
+	</column>
+	<column name="fecha_inicio" not-null="true">
+		<type name="date" length="0"/>
+	</column>
+	<column name="fecha_fin">
+		<type name="date" length="0"/>
+	</column>
+	<column name="observacion">
+		<type name="character varying" length="255"/>
+	</column>
+	<constraint name="chk_hist_modalidad" type="ck-constr" table="public.historial_modalidad">
+			<expression> <![CDATA[((modalidad)::text = ANY ((ARRAY['TRADICIONAL'::character varying, 'TEMPORAL'::character varying])::text[]))]]> </expression>
+	</constraint>
+	<constraint name="pk_historial_modalidad" type="pk-constr" table="public.historial_modalidad">
+		<columns names="id_historial" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<sequence name="solicitud_cambio_inmueble_id_solicitud_seq" cycle="false" start="1" increment="1" min-value="1" max-value="2147483647" cache="1">
+	<schema name="public"/>
+	<role name="postgres"/>
+</sequence>
+
+<table name="solicitud_cambio_inmueble" layers="0" collapse-mode="1" max-obj-count="9" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="530" y="972"/>
+	<column name="id_solicitud" not-null="true" sequence="public.solicitud_cambio_inmueble_id_solicitud_seq">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="id_inmueble" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="id_admin_solicitante" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="datos_propuestos" not-null="true">
+		<type name="text" length="0"/>
+	</column>
+	<column name="estado" not-null="true" default-value="'PENDIENTE'">
+		<type name="character varying" length="20"/>
+	</column>
+	<column name="fecha_solicitud" not-null="true" default-value="CURRENT_TIMESTAMP">
+		<type name="timestamp" length="0"/>
+	</column>
+	<column name="fecha_respuesta">
+		<type name="timestamp" length="0"/>
+	</column>
+	<column name="observacion_propietario">
+		<type name="character varying" length="255"/>
+	</column>
+	<constraint name="chk_sol_cambio_estado" type="ck-constr" table="public.solicitud_cambio_inmueble">
+			<expression> <![CDATA[((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'APROBADO'::character varying, 'RECHAZADO'::character varying])::text[]))]]> </expression>
+	</constraint>
+	<constraint name="pk_solicitud_cambio" type="pk-constr" table="public.solicitud_cambio_inmueble">
+		<columns names="id_solicitud" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<sequence name="inquilino_id_inquilino_seq" cycle="false" start="1" increment="1" min-value="1" max-value="2147483647" cache="1">
+	<schema name="public"/>
+	<role name="postgres"/>
+</sequence>
+
+<table name="inquilino" layers="0" collapse-mode="1" max-obj-count="6" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="1000" y="60"/>
+	<column name="id_inquilino" not-null="true" sequence="public.inquilino_id_inquilino_seq">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="id_propietario" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="activo" not-null="true" default-value="true">
+		<type name="boolean" length="0"/>
+	</column>
+	<column name="id_persona" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="tipo_usuario" not-null="true" default-value="'EXTERNO'">
+		<type name="character varying" length="10"/>
+	</column>
+	<constraint name="pk_inquilino" type="pk-constr" table="public.inquilino">
+		<columns names="id_inquilino" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="uq_inquilino_persona" type="uq-constr" table="public.inquilino">
+		<columns names="id_propietario,id_persona" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="chk_inquilino_tipo_usuario" type="ck-constr" table="public.inquilino">
+			<expression> <![CDATA[((tipo_usuario)::text = 'EXTERNO'::text)]]> </expression>
+	</constraint>
+</table>
+
+<sequence name="contrato_tradicional_id_contrato_trad_seq" cycle="false" start="1" increment="1" min-value="1" max-value="2147483647" cache="1">
+	<schema name="public"/>
+	<role name="postgres"/>
+</sequence>
+
+<table name="contrato_tradicional" layers="0" collapse-mode="1" max-obj-count="15" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="1000" y="320"/>
+	<column name="id_contrato_trad" not-null="true" sequence="public.contrato_tradicional_id_contrato_trad_seq">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="id_inmueble" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="id_inquilino" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="fecha_inicio" not-null="true">
+		<type name="date" length="0"/>
+	</column>
+	<column name="fecha_fin" not-null="true">
+		<type name="date" length="0"/>
+	</column>
+	<column name="valor_mensual" not-null="true">
+		<type name="numeric" length="12" precision="2"/>
+	</column>
+	<column name="monto_garantia" not-null="true" default-value="0">
+		<type name="numeric" length="12" precision="2"/>
+	</column>
+	<column name="dias_aviso_vencimiento" not-null="true" default-value="30">
+		<type name="smallint" length="0"/>
+	</column>
+	<column name="ruta_pdf">
+		<type name="character varying" length="500"/>
+	</column>
+	<column name="nombre_archivo_pdf">
+		<type name="character varying" length="255"/>
+	</column>
+	<column name="alerta_enviada" not-null="true" default-value="false">
+		<type name="boolean" length="0"/>
+	</column>
+	<column name="estado" not-null="true" default-value="'VIGENTE'">
+		<type name="character varying" length="20"/>
+	</column>
+	<column name="fecha_registro" not-null="true" default-value="CURRENT_TIMESTAMP">
+		<type name="timestamp" length="0"/>
+	</column>
+	<constraint name="chk_ctrad_fechas" type="ck-constr" table="public.contrato_tradicional">
+			<expression> <![CDATA[(fecha_fin > fecha_inicio)]]> </expression>
+	</constraint>
+	<constraint name="chk_ctrad_aviso" type="ck-constr" table="public.contrato_tradicional">
+			<expression> <![CDATA[(dias_aviso_vencimiento = ANY (ARRAY[15, 30]))]]> </expression>
+	</constraint>
+	<constraint name="chk_ctrad_montos" type="ck-constr" table="public.contrato_tradicional">
+			<expression> <![CDATA[((valor_mensual > (0)::numeric) AND (monto_garantia >= (0)::numeric))]]> </expression>
+	</constraint>
+	<constraint name="chk_ctrad_estado" type="ck-constr" table="public.contrato_tradicional">
+			<expression> <![CDATA[((estado)::text = ANY ((ARRAY['VIGENTE'::character varying, 'FINALIZADO'::character varying, 'ANULADO'::character varying])::text[]))]]> </expression>
+	</constraint>
+	<constraint name="pk_contrato_trad" type="pk-constr" table="public.contrato_tradicional">
+		<columns names="id_contrato_trad" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="uq_ctrad_inm_inq" type="uq-constr" table="public.contrato_tradicional">
+		<columns names="id_contrato_trad,id_inmueble,id_inquilino" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<sequence name="administrador_externo_id_admin_externo_seq" cycle="false" start="1" increment="1" min-value="1" max-value="2147483647" cache="1">
+	<schema name="public"/>
+	<role name="postgres"/>
+</sequence>
+
+<table name="administrador_externo" layers="0" collapse-mode="1" max-obj-count="6" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="1470" y="60"/>
+	<column name="id_admin_externo" not-null="true" sequence="public.administrador_externo_id_admin_externo_seq">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="id_propietario" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="activo" not-null="true" default-value="true">
+		<type name="boolean" length="0"/>
+	</column>
+	<column name="id_persona" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="tipo_usuario" not-null="true" default-value="'EXTERNO'">
+		<type name="character varying" length="10"/>
+	</column>
+	<constraint name="pk_admin_externo" type="pk-constr" table="public.administrador_externo">
+		<columns names="id_admin_externo" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="uq_admin_ext_persona" type="uq-constr" table="public.administrador_externo">
+		<columns names="id_propietario,id_persona" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="chk_admin_ext_tipo_usuario" type="ck-constr" table="public.administrador_externo">
+			<expression> <![CDATA[((tipo_usuario)::text = 'EXTERNO'::text)]]> </expression>
+	</constraint>
+</table>
+
+<sequence name="contrato_admin_externo_id_contrato_admin_seq" cycle="false" start="1" increment="1" min-value="1" max-value="2147483647" cache="1">
+	<schema name="public"/>
+	<role name="postgres"/>
+</sequence>
+
+<table name="contrato_admin_externo" layers="0" collapse-mode="1" max-obj-count="15" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="1470" y="320"/>
+	<column name="id_contrato_admin" not-null="true" sequence="public.contrato_admin_externo_id_contrato_admin_seq">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="id_inmueble" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="id_admin_externo" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="plataforma" not-null="true">
+		<type name="character varying" length="50"/>
+	</column>
+	<column name="porcentaje_comision" not-null="true">
+		<type name="numeric" length="5" precision="2"/>
+	</column>
+	<column name="fecha_inicio" not-null="true">
+		<type name="date" length="0"/>
+	</column>
+	<column name="fecha_fin" not-null="true">
+		<type name="date" length="0"/>
+	</column>
+	<column name="dias_aviso_vencimiento" not-null="true" default-value="30">
+		<type name="smallint" length="0"/>
+	</column>
+	<column name="ruta_pdf">
+		<type name="character varying" length="500"/>
+	</column>
+	<column name="nombre_archivo_pdf">
+		<type name="character varying" length="255"/>
+	</column>
+	<column name="alerta_enviada" not-null="true" default-value="false">
+		<type name="boolean" length="0"/>
+	</column>
+	<column name="estado" not-null="true" default-value="'VIGENTE'">
+		<type name="character varying" length="20"/>
+	</column>
+	<column name="fecha_registro" not-null="true" default-value="CURRENT_TIMESTAMP">
+		<type name="timestamp" length="0"/>
+	</column>
+	<constraint name="chk_cadmin_comision" type="ck-constr" table="public.contrato_admin_externo">
+			<expression> <![CDATA[((porcentaje_comision >= 20.00) AND (porcentaje_comision <= 30.00))]]> </expression>
+	</constraint>
+	<constraint name="chk_cadmin_fechas" type="ck-constr" table="public.contrato_admin_externo">
+			<expression> <![CDATA[(fecha_fin > fecha_inicio)]]> </expression>
+	</constraint>
+	<constraint name="chk_cadmin_aviso" type="ck-constr" table="public.contrato_admin_externo">
+			<expression> <![CDATA[(dias_aviso_vencimiento = ANY (ARRAY[15, 30]))]]> </expression>
+	</constraint>
+	<constraint name="chk_cadmin_estado" type="ck-constr" table="public.contrato_admin_externo">
+			<expression> <![CDATA[((estado)::text = ANY ((ARRAY['VIGENTE'::character varying, 'FINALIZADO'::character varying, 'ANULADO'::character varying])::text[]))]]> </expression>
+	</constraint>
+	<constraint name="pk_contrato_admin" type="pk-constr" table="public.contrato_admin_externo">
+		<columns names="id_contrato_admin" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="uq_cadmin_inmueble" type="uq-constr" table="public.contrato_admin_externo">
+		<columns names="id_contrato_admin,id_inmueble" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<sequence name="bien_inventario_id_bien_seq" cycle="false" start="1" increment="1" min-value="1" max-value="2147483647" cache="1">
+	<schema name="public"/>
+	<role name="postgres"/>
+</sequence>
+
+<table name="bien_inventario" layers="0" collapse-mode="1" max-obj-count="9" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="1940" y="60"/>
+	<column name="id_bien" not-null="true" sequence="public.bien_inventario_id_bien_seq">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="id_inmueble" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="descripcion" not-null="true">
+		<type name="character varying" length="200"/>
+	</column>
+	<column name="cantidad" not-null="true" default-value="1">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="estado_fisico" not-null="true">
+		<type name="character varying" length="20"/>
+	</column>
+	<column name="valor_unitario" not-null="true">
+		<type name="numeric" length="12" precision="2"/>
+	</column>
+	<column name="activo" not-null="true" default-value="true">
+		<type name="boolean" length="0"/>
+	</column>
+	<column name="fecha_registro" not-null="true" default-value="CURRENT_TIMESTAMP">
+		<type name="timestamp" length="0"/>
+	</column>
+	<constraint name="chk_bien_estado" type="ck-constr" table="public.bien_inventario">
+			<expression> <![CDATA[((estado_fisico)::text = ANY ((ARRAY['NUEVO'::character varying, 'BUENO'::character varying, 'REGULAR'::character varying, 'DANADO'::character varying, 'FALTANTE'::character varying])::text[]))]]> </expression>
+	</constraint>
+	<constraint name="chk_bien_cantidad" type="ck-constr" table="public.bien_inventario">
+			<expression> <![CDATA[(cantidad >= 0)]]> </expression>
+	</constraint>
+	<constraint name="chk_bien_valor" type="ck-constr" table="public.bien_inventario">
+			<expression> <![CDATA[(valor_unitario >= (0)::numeric)]]> </expression>
+	</constraint>
+	<constraint name="pk_bien_inventario" type="pk-constr" table="public.bien_inventario">
+		<columns names="id_bien" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<sequence name="historial_inventario_id_historial_inv_seq" cycle="false" start="1" increment="1" min-value="1" max-value="2147483647" cache="1">
+	<schema name="public"/>
+	<role name="postgres"/>
+</sequence>
+
+<table name="historial_inventario" layers="0" collapse-mode="1" max-obj-count="14" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="1940" y="386"/>
+	<column name="id_historial_inv" not-null="true" sequence="public.historial_inventario_id_historial_inv_seq">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="id_bien" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="id_usuario" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="accion" not-null="true">
+		<type name="character varying" length="20"/>
+	</column>
+	<column name="cantidad_anterior">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="cantidad_nueva">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="estado_anterior">
+		<type name="character varying" length="20"/>
+	</column>
+	<column name="estado_nuevo">
+		<type name="character varying" length="20"/>
+	</column>
+	<column name="valor_anterior">
+		<type name="numeric" length="12" precision="2"/>
+	</column>
+	<column name="valor_nuevo">
+		<type name="numeric" length="12" precision="2"/>
+	</column>
+	<column name="observacion">
+		<type name="character varying" length="255"/>
+	</column>
+	<column name="fecha_cambio" not-null="true" default-value="CURRENT_TIMESTAMP">
+		<type name="timestamp" length="0"/>
+	</column>
+	<constraint name="chk_hist_inv_accion" type="ck-constr" table="public.historial_inventario">
+			<expression> <![CDATA[((accion)::text = ANY ((ARRAY['CREACION'::character varying, 'ACTUALIZACION'::character varying, 'BAJA'::character varying])::text[]))]]> </expression>
+	</constraint>
+	<constraint name="pk_historial_inv" type="pk-constr" table="public.historial_inventario">
+		<columns names="id_historial_inv" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<sequence name="acta_entrega_inventario_id_acta_seq" cycle="false" start="1" increment="1" min-value="1" max-value="2147483647" cache="1">
+	<schema name="public"/>
+	<role name="postgres"/>
+</sequence>
+
+<table name="acta_entrega_inventario" layers="0" collapse-mode="1" max-obj-count="9" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="1940" y="800"/>
+	<column name="id_acta" not-null="true" sequence="public.acta_entrega_inventario_id_acta_seq">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="id_inmueble" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="modalidad" not-null="true">
+		<type name="character varying" length="20"/>
+	</column>
+	<column name="id_inquilino">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="id_admin_externo">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="valor_total_inventario" not-null="true">
+		<type name="numeric" length="12" precision="2"/>
+	</column>
+	<column name="fecha_emision" not-null="true" default-value="CURRENT_TIMESTAMP">
+		<type name="timestamp" length="0"/>
+	</column>
+	<column name="ruta_pdf" not-null="true">
+		<type name="character varying" length="500"/>
+	</column>
+	<constraint name="chk_acta_modalidad" type="ck-constr" table="public.acta_entrega_inventario">
+			<expression> <![CDATA[((modalidad)::text = ANY ((ARRAY['TRADICIONAL'::character varying, 'TEMPORAL'::character varying])::text[]))]]> </expression>
+	</constraint>
+	<constraint name="chk_acta_firmante" type="ck-constr" table="public.acta_entrega_inventario">
+			<expression> <![CDATA[((((modalidad)::text = 'TRADICIONAL'::text) AND (id_inquilino IS NOT NULL) AND (id_admin_externo IS NULL)) OR (((modalidad)::text = 'TEMPORAL'::text) AND (id_admin_externo IS NOT NULL) AND (id_inquilino IS NULL)))]]> </expression>
+	</constraint>
+	<constraint name="pk_acta_entrega" type="pk-constr" table="public.acta_entrega_inventario">
+		<columns names="id_acta" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<sequence name="liquidacion_temporal_id_liquidacion_seq" cycle="false" start="1" increment="1" min-value="1" max-value="2147483647" cache="1">
+	<schema name="public"/>
+	<role name="postgres"/>
+</sequence>
+
+<table name="liquidacion_temporal" layers="0" collapse-mode="1" max-obj-count="13" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="1470" y="756"/>
+	<column name="id_liquidacion" not-null="true" sequence="public.liquidacion_temporal_id_liquidacion_seq">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="id_contrato_admin" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="id_inmueble" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="anio" not-null="true">
+		<type name="smallint" length="0"/>
+	</column>
+	<column name="mes" not-null="true">
+		<type name="smallint" length="0"/>
+	</column>
+	<column name="ingreso_bruto" not-null="true">
+		<type name="numeric" length="12" precision="2"/>
+	</column>
+	<column name="porcentaje_aplicado" not-null="true">
+		<type name="numeric" length="5" precision="2"/>
+	</column>
+	<column name="monto_comision" not-null="true">
+		<type name="numeric" length="12" precision="2"/>
+	</column>
+	<column name="ruta_pdf_plataforma" not-null="true">
+		<type name="character varying" length="500"/>
+	</column>
+	<column name="ruta_excel_detalle">
+		<type name="character varying" length="500"/>
+	</column>
+	<column name="fecha_registro" not-null="true" default-value="CURRENT_TIMESTAMP">
+		<type name="timestamp" length="0"/>
+	</column>
+	<constraint name="chk_liq_mes" type="ck-constr" table="public.liquidacion_temporal">
+			<expression> <![CDATA[((mes >= 1) AND (mes <= 12))]]> </expression>
+	</constraint>
+	<constraint name="chk_liq_comision" type="ck-constr" table="public.liquidacion_temporal">
+			<expression> <![CDATA[((porcentaje_aplicado >= 20.00) AND (porcentaje_aplicado <= 30.00))]]> </expression>
+	</constraint>
+	<constraint name="chk_liq_montos" type="ck-constr" table="public.liquidacion_temporal">
+			<expression> <![CDATA[((ingreso_bruto > (0)::numeric) AND (monto_comision >= (0)::numeric))]]> </expression>
+	</constraint>
+	<constraint name="pk_liquidacion_temp" type="pk-constr" table="public.liquidacion_temporal">
+		<columns names="id_liquidacion" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="uq_liq_inmueble_periodo" type="uq-constr" table="public.liquidacion_temporal">
+		<columns names="id_inmueble,anio,mes" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<sequence name="factura_admin_externo_id_factura_admin_seq" cycle="false" start="1" increment="1" min-value="1" max-value="2147483647" cache="1">
+	<schema name="public"/>
+	<role name="postgres"/>
+</sequence>
+
+<table name="factura_admin_externo" layers="0" collapse-mode="1" max-obj-count="8" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="1470" y="1148"/>
+	<column name="id_factura_admin" not-null="true" sequence="public.factura_admin_externo_id_factura_admin_seq">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="id_liquidacion" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="numero_factura" not-null="true">
+		<type name="character varying" length="50"/>
+	</column>
+	<column name="fecha_emision" not-null="true">
+		<type name="date" length="0"/>
+	</column>
+	<column name="monto" not-null="true">
+		<type name="numeric" length="12" precision="2"/>
+	</column>
+	<column name="ruta_pdf" not-null="true">
+		<type name="character varying" length="500"/>
+	</column>
+	<column name="fecha_registro" not-null="true" default-value="CURRENT_TIMESTAMP">
+		<type name="timestamp" length="0"/>
+	</column>
+	<constraint name="chk_fact_monto" type="ck-constr" table="public.factura_admin_externo">
+			<expression> <![CDATA[(monto > (0)::numeric)]]> </expression>
+	</constraint>
+	<constraint name="pk_factura_admin" type="pk-constr" table="public.factura_admin_externo">
+		<columns names="id_factura_admin" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="uq_fact_liquidacion" type="uq-constr" table="public.factura_admin_externo">
+		<columns names="id_liquidacion" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<sequence name="cobro_tradicional_id_cobro_seq" cycle="false" start="1" increment="1" min-value="1" max-value="2147483647" cache="1">
+	<schema name="public"/>
+	<role name="postgres"/>
+</sequence>
+
+<table name="cobro_tradicional" layers="0" collapse-mode="1" max-obj-count="12" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="1000" y="756"/>
+	<column name="id_cobro" not-null="true" sequence="public.cobro_tradicional_id_cobro_seq">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="id_contrato_trad" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="id_inmueble" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="id_inquilino" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="concepto" not-null="true">
+		<type name="character varying" length="20"/>
+	</column>
+	<column name="anio" not-null="true">
+		<type name="smallint" length="0"/>
+	</column>
+	<column name="mes" not-null="true">
+		<type name="smallint" length="0"/>
+	</column>
+	<column name="monto" not-null="true">
+		<type name="numeric" length="12" precision="2"/>
+	</column>
+	<column name="fecha_pago" not-null="true">
+		<type name="date" length="0"/>
+	</column>
+	<column name="observacion">
+		<type name="character varying" length="255"/>
+	</column>
+	<constraint name="chk_cobro_monto" type="ck-constr" table="public.cobro_tradicional">
+			<expression> <![CDATA[(monto > (0)::numeric)]]> </expression>
+	</constraint>
+	<constraint name="chk_cobro_concepto" type="ck-constr" table="public.cobro_tradicional">
+			<expression> <![CDATA[((concepto)::text = ANY ((ARRAY['RENTA_MENSUAL'::character varying, 'GARANTIA'::character varying])::text[]))]]> </expression>
+	</constraint>
+	<constraint name="chk_cobro_mes" type="ck-constr" table="public.cobro_tradicional">
+			<expression> <![CDATA[((mes >= 1) AND (mes <= 12))]]> </expression>
+	</constraint>
+	<constraint name="pk_cobro_trad" type="pk-constr" table="public.cobro_tradicional">
+		<columns names="id_cobro" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<sequence name="seq_numero_recibo" cycle="false" start="1" increment="1" min-value="1" max-value="9223372036854775807" cache="1">
+	<schema name="public"/>
+	<role name="postgres"/>
+</sequence>
+
+<sequence name="recibo_cobro_id_recibo_seq" cycle="false" start="1" increment="1" min-value="1" max-value="2147483647" cache="1">
+	<schema name="public"/>
+	<role name="postgres"/>
+</sequence>
+
+<table name="recibo_cobro" layers="0" collapse-mode="1" max-obj-count="6" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="1000" y="1126"/>
+	<column name="id_recibo" not-null="true" sequence="public.recibo_cobro_id_recibo_seq">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="id_cobro" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="numero_recibo" not-null="true" sequence="public.seq_numero_recibo">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="fecha_emision" not-null="true" default-value="CURRENT_TIMESTAMP">
+		<type name="timestamp" length="0"/>
+	</column>
+	<column name="ruta_pdf" not-null="true">
+		<type name="character varying" length="500"/>
+	</column>
+	<constraint name="pk_recibo_cobro" type="pk-constr" table="public.recibo_cobro">
+		<columns names="id_recibo" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="uq_recibo_cobro" type="uq-constr" table="public.recibo_cobro">
+		<columns names="id_cobro" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="uq_recibo_numero" type="uq-constr" table="public.recibo_cobro">
+		<columns names="numero_recibo" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<sequence name="egreso_id_egreso_seq" cycle="false" start="1" increment="1" min-value="1" max-value="2147483647" cache="1">
+	<schema name="public"/>
+	<role name="postgres"/>
+</sequence>
+
+<table name="egreso" layers="0" collapse-mode="1" max-obj-count="13" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="530" y="1298"/>
+	<column name="id_egreso" not-null="true" sequence="public.egreso_id_egreso_seq">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="id_inmueble" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="id_usuario_registro" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="categoria" not-null="true">
+		<type name="character varying" length="20"/>
+	</column>
+	<column name="asumido_por" not-null="true">
+		<type name="character varying" length="20"/>
+	</column>
+	<column name="monto" not-null="true">
+		<type name="numeric" length="12" precision="2"/>
+	</column>
+	<column name="fecha_egreso" not-null="true">
+		<type name="date" length="0"/>
+	</column>
+	<column name="numero_factura">
+		<type name="character varying" length="50"/>
+	</column>
+	<column name="ruta_comprobante">
+		<type name="character varying" length="500"/>
+	</column>
+	<column name="descripcion">
+		<type name="character varying" length="255"/>
+	</column>
+	<column name="fecha_registro" not-null="true" default-value="CURRENT_TIMESTAMP">
+		<type name="timestamp" length="0"/>
+	</column>
+	<constraint name="chk_egreso_categoria" type="ck-constr" table="public.egreso">
+			<expression> <![CDATA[((categoria)::text = ANY ((ARRAY['AGUA'::character varying, 'LUZ'::character varying, 'TELEFONO'::character varying, 'INTERNET'::character varying, 'ALICUOTA'::character varying, 'MANTENIMIENTO'::character varying])::text[]))]]> </expression>
+	</constraint>
+	<constraint name="chk_egreso_asumido" type="ck-constr" table="public.egreso">
+			<expression> <![CDATA[((asumido_por)::text = ANY ((ARRAY['PROPIETARIO'::character varying, 'INQUILINO'::character varying])::text[]))]]> </expression>
+	</constraint>
+	<constraint name="chk_egreso_monto" type="ck-constr" table="public.egreso">
+			<expression> <![CDATA[(monto > (0)::numeric)]]> </expression>
+	</constraint>
+	<constraint name="chk_egreso_mantenimiento" type="ck-constr" table="public.egreso">
+			<expression> <![CDATA[(((categoria)::text <> 'MANTENIMIENTO'::text) OR ((asumido_por)::text = 'PROPIETARIO'::text))]]> </expression>
+	</constraint>
+	<constraint name="pk_egreso" type="pk-constr" table="public.egreso">
+		<columns names="id_egreso" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<sequence name="bitacora_auditoria_id_bitacora_seq" cycle="false" start="1" increment="1" min-value="1" max-value="2147483647" cache="1">
+	<schema name="public"/>
+	<role name="postgres"/>
+</sequence>
+
+<table name="bitacora_auditoria" layers="0" collapse-mode="1" max-obj-count="9" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="60" y="1386"/>
+	<column name="id_bitacora" not-null="true" sequence="public.bitacora_auditoria_id_bitacora_seq">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="id_usuario" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="fecha_hora" not-null="true" default-value="CURRENT_TIMESTAMP">
+		<type name="timestamp" length="0"/>
+	</column>
+	<column name="modulo" not-null="true">
+		<type name="character varying" length="50"/>
+	</column>
+	<column name="accion" not-null="true">
+		<type name="character varying" length="20"/>
+	</column>
+	<column name="tabla_afectada">
+		<type name="character varying" length="50"/>
+	</column>
+	<column name="id_registro">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="detalle">
+		<type name="text" length="0"/>
+	</column>
+	<constraint name="chk_bitacora_accion" type="ck-constr" table="public.bitacora_auditoria">
+			<expression> <![CDATA[((accion)::text = ANY ((ARRAY['INICIAR_SESION'::character varying, 'CREAR'::character varying, 'ACTUALIZAR'::character varying, 'ELIMINAR'::character varying])::text[]))]]> </expression>
+	</constraint>
+	<constraint name="pk_bitacora" type="pk-constr" table="public.bitacora_auditoria">
+		<columns names="id_bitacora" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<index name="uq_cobro_renta_mes" table="public.cobro_tradicional"
+	 concurrent="false" unique="true" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="90">
+		<idxelement use-sorting="false">
+			<column name="id_contrato_trad"/>
+		</idxelement>
+		<idxelement use-sorting="false">
+			<column name="anio"/>
+		</idxelement>
+		<idxelement use-sorting="false">
+			<column name="mes"/>
+		</idxelement>
+	<predicate> <![CDATA[concepto::text = 'RENTA_MENSUAL'::text]]> </predicate>
+</index>
+
+<index name="uq_cobro_garantia" table="public.cobro_tradicional"
+	 concurrent="false" unique="true" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="90">
+		<idxelement use-sorting="false">
+			<column name="id_contrato_trad"/>
+		</idxelement>
+	<predicate> <![CDATA[concepto::text = 'GARANTIA'::text]]> </predicate>
+</index>
+
+<index name="ix_inmueble_propietario" table="public.inmueble"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="90">
+		<idxelement use-sorting="false">
+			<column name="id_propietario"/>
+		</idxelement>
+</index>
+
+<index name="ix_hist_mod_inmueble" table="public.historial_modalidad"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="90">
+		<idxelement use-sorting="false">
+			<column name="id_inmueble"/>
+		</idxelement>
+</index>
+
+<index name="ix_sol_cambio_inmueble" table="public.solicitud_cambio_inmueble"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="90">
+		<idxelement use-sorting="false">
+			<column name="id_inmueble"/>
+		</idxelement>
+</index>
+
+<index name="ix_ctrad_inmueble" table="public.contrato_tradicional"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="90">
+		<idxelement use-sorting="false">
+			<column name="id_inmueble"/>
+		</idxelement>
+</index>
+
+<index name="ix_ctrad_inquilino" table="public.contrato_tradicional"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="90">
+		<idxelement use-sorting="false">
+			<column name="id_inquilino"/>
+		</idxelement>
+</index>
+
+<index name="ix_ctrad_fin" table="public.contrato_tradicional"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="90">
+		<idxelement use-sorting="false">
+			<column name="fecha_fin"/>
+		</idxelement>
+</index>
+
+<index name="ix_cadmin_inmueble" table="public.contrato_admin_externo"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="90">
+		<idxelement use-sorting="false">
+			<column name="id_inmueble"/>
+		</idxelement>
+</index>
+
+<index name="ix_cadmin_externo" table="public.contrato_admin_externo"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="90">
+		<idxelement use-sorting="false">
+			<column name="id_admin_externo"/>
+		</idxelement>
+</index>
+
+<index name="ix_cadmin_fin" table="public.contrato_admin_externo"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="90">
+		<idxelement use-sorting="false">
+			<column name="fecha_fin"/>
+		</idxelement>
+</index>
+
+<index name="ix_bien_inmueble" table="public.bien_inventario"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="90">
+		<idxelement use-sorting="false">
+			<column name="id_inmueble"/>
+		</idxelement>
+</index>
+
+<index name="ix_hist_inv_bien" table="public.historial_inventario"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="90">
+		<idxelement use-sorting="false">
+			<column name="id_bien"/>
+		</idxelement>
+</index>
+
+<index name="ix_acta_inmueble" table="public.acta_entrega_inventario"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="90">
+		<idxelement use-sorting="false">
+			<column name="id_inmueble"/>
+		</idxelement>
+</index>
+
+<index name="ix_liq_contrato_admin" table="public.liquidacion_temporal"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="90">
+		<idxelement use-sorting="false">
+			<column name="id_contrato_admin"/>
+		</idxelement>
+</index>
+
+<index name="ix_cobro_inmueble_periodo" table="public.cobro_tradicional"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="90">
+		<idxelement use-sorting="false">
+			<column name="id_inmueble"/>
+		</idxelement>
+		<idxelement use-sorting="false">
+			<column name="anio"/>
+		</idxelement>
+		<idxelement use-sorting="false">
+			<column name="mes"/>
+		</idxelement>
+</index>
+
+<index name="ix_egreso_inmueble_fecha" table="public.egreso"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="90">
+		<idxelement use-sorting="false">
+			<column name="id_inmueble"/>
+		</idxelement>
+		<idxelement use-sorting="false">
+			<column name="fecha_egreso"/>
+		</idxelement>
+</index>
+
+<index name="ix_bitacora_usuario_fecha" table="public.bitacora_auditoria"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="90">
+		<idxelement use-sorting="false">
+			<column name="id_usuario"/>
+		</idxelement>
+		<idxelement use-sorting="false">
+			<column name="fecha_hora"/>
+		</idxelement>
+</index>
+
+<table name="contador_propietario" layers="0" collapse-mode="1" max-obj-count="4" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="60" y="778"/>
+	<column name="id_contador" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="id_propietario" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="fecha_asignacion" not-null="true" default-value="CURRENT_TIMESTAMP">
+		<type name="timestamp" length="0"/>
+	</column>
+	<column name="activo" not-null="true" default-value="true">
+		<type name="boolean" length="0"/>
+	</column>
+	<constraint name="chk_cp_distintos" type="ck-constr" table="public.contador_propietario">
+			<expression> <![CDATA[(id_contador <> id_propietario)]]> </expression>
+	</constraint>
+	<constraint name="pk_contador_propietario" type="pk-constr" table="public.contador_propietario">
+		<columns names="id_contador,id_propietario" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<index name="idx_cp_propietario" table="public.contador_propietario"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="90">
+		<idxelement use-sorting="false">
+			<column name="id_propietario"/>
+		</idxelement>
+</index>
+
+<sequence name="aviso_id_aviso_seq" cycle="false" start="1" increment="1" min-value="1" max-value="2147483647" cache="1">
+	<schema name="public"/>
+	<role name="postgres"/>
+</sequence>
+
+<table name="aviso" layers="0" collapse-mode="1" max-obj-count="12" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="60" y="1016"/>
+	<column name="id_aviso" not-null="true" sequence="public.aviso_id_aviso_seq">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="id_usuario_destino" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="tipo" not-null="true">
+		<type name="character varying" length="30"/>
+	</column>
+	<column name="mensaje" not-null="true">
+		<type name="character varying" length="500"/>
+	</column>
+	<column name="id_contrato_trad">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="id_contrato_admin">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="id_solicitud">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="leido" not-null="true" default-value="false">
+		<type name="boolean" length="0"/>
+	</column>
+	<column name="fecha_creacion" not-null="true" default-value="CURRENT_TIMESTAMP">
+		<type name="timestamp" length="0"/>
+	</column>
+	<column name="fecha_envio_correo">
+		<type name="timestamp" length="0"/>
+	</column>
+	<constraint name="chk_aviso_tipo" type="ck-constr" table="public.aviso">
+			<expression> <![CDATA[((tipo)::text = ANY ((ARRAY['VENCIMIENTO_CONTRATO'::character varying, 'CAMBIO_INMUEBLE'::character varying])::text[]))]]> </expression>
+	</constraint>
+	<constraint name="chk_aviso_origen" type="ck-constr" table="public.aviso">
+			<expression> <![CDATA[(((
+CASE
+    WHEN (id_contrato_trad IS NOT NULL) THEN 1
+    ELSE 0
+END +
+CASE
+    WHEN (id_contrato_admin IS NOT NULL) THEN 1
+    ELSE 0
+END) +
+CASE
+    WHEN (id_solicitud IS NOT NULL) THEN 1
+    ELSE 0
+END) = 1)]]> </expression>
+	</constraint>
+	<constraint name="pk_aviso" type="pk-constr" table="public.aviso">
+		<columns names="id_aviso" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<index name="idx_aviso_destino_leido" table="public.aviso"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="90">
+		<idxelement use-sorting="false">
+			<column name="id_usuario_destino"/>
+		</idxelement>
+		<idxelement use-sorting="false">
+			<column name="leido"/>
+		</idxelement>
+</index>
+
+<table name="inmueble_propietario" layers="0" collapse-mode="1" max-obj-count="3" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="530" y="474"/>
+	<column name="id_inmueble" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="id_propietario" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="fecha_registro" not-null="true" default-value="CURRENT_TIMESTAMP">
+		<type name="timestamp" length="0"/>
+	</column>
+	<constraint name="pk_inmueble_propietario" type="pk-constr" table="public.inmueble_propietario">
+		<columns names="id_inmueble,id_propietario" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<index name="ix_ip_propietario" table="public.inmueble_propietario"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="90">
+		<idxelement use-sorting="false">
+			<column name="id_propietario"/>
+		</idxelement>
+</index>
+
+<sequence name="persona_id_persona_seq" cycle="false" start="1" increment="1" min-value="1" max-value="2147483647" cache="1">
+	<schema name="public"/>
+	<role name="postgres"/>
+</sequence>
+
+<table name="persona" layers="0" collapse-mode="1" max-obj-count="16" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="60" y="60"/>
+	<column name="id_persona" not-null="true" sequence="public.persona_id_persona_seq">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="tipo_usuario" not-null="true">
+		<type name="character varying" length="10"/>
+	</column>
+	<column name="tipo_persona" not-null="true" default-value="'NATURAL'">
+		<type name="character varying" length="20"/>
+	</column>
+	<column name="tipo_identificacion" not-null="true" default-value="'CEDULA'">
+		<type name="character varying" length="10"/>
+	</column>
+	<column name="identificacion" not-null="true">
+		<type name="character varying" length="20"/>
+	</column>
+	<column name="nombres" not-null="true">
+		<type name="character varying" length="100"/>
+	</column>
+	<column name="apellidos">
+		<type name="character varying" length="100"/>
+	</column>
+	<column name="correo" not-null="true">
+		<type name="character varying" length="150"/>
+	</column>
+	<column name="telefono">
+		<type name="character varying" length="10"/>
+	</column>
+	<column name="direccion">
+		<type name="character varying" length="255"/>
+	</column>
+	<column name="fecha_registro" not-null="true" default-value="CURRENT_TIMESTAMP">
+		<type name="timestamp" length="0"/>
+	</column>
+	<constraint name="chk_persona_tipo_usuario" type="ck-constr" table="public.persona">
+			<expression> <![CDATA[((tipo_usuario)::text = ANY ((ARRAY['SISTEMA'::character varying, 'EXTERNO'::character varying])::text[]))]]> </expression>
+	</constraint>
+	<constraint name="chk_persona_tipo" type="ck-constr" table="public.persona">
+			<expression> <![CDATA[((tipo_persona)::text = ANY ((ARRAY['NATURAL'::character varying, 'EMPRESA'::character varying])::text[]))]]> </expression>
+	</constraint>
+	<constraint name="chk_persona_tipo_ident" type="ck-constr" table="public.persona">
+			<expression> <![CDATA[((tipo_identificacion)::text = ANY ((ARRAY['CEDULA'::character varying, 'RUC'::character varying, 'PASAPORTE'::character varying])::text[]))]]> </expression>
+	</constraint>
+	<constraint name="chk_persona_apellidos" type="ck-constr" table="public.persona">
+			<expression> <![CDATA[(((tipo_persona)::text = 'EMPRESA'::text) OR (apellidos IS NOT NULL))]]> </expression>
+	</constraint>
+	<constraint name="chk_persona_telefono" type="ck-constr" table="public.persona">
+			<expression> <![CDATA[((telefono IS NULL) OR ((telefono)::text ~ '^[0-9]{9,10}$'::text))]]> </expression>
+	</constraint>
+	<constraint name="chk_persona_identificacion" type="ck-constr" no-inherit="false" table="public.persona">
+			<expression> <![CDATA[((((tipo_identificacion)::text = 'CEDULA'::text) AND ((identificacion)::text ~ '^[0-9]{10}$'::text)) OR (((tipo_identificacion)::text = 'RUC'::text) AND ((identificacion)::text ~ '^[0-9]{13}$'::text)) OR (((tipo_identificacion)::text = 'PASAPORTE'::text) AND ((identificacion)::text ~ '^[A-Za-z0-9]{5,20}$'::text)))]]> </expression>
+	</constraint>
+	<constraint name="chk_persona_correo" type="ck-constr" table="public.persona">
+			<expression> <![CDATA[((correo)::text ~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$'::text)]]> </expression>
+	</constraint>
+	<constraint name="pk_persona" type="pk-constr" table="public.persona">
+		<columns names="id_persona" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="uq_persona_identificacion" type="uq-constr" table="public.persona">
+		<columns names="identificacion" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="uq_persona_tipo" type="uq-constr" table="public.persona">
+		<columns names="id_persona,tipo_usuario" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<index name="uq_persona_correo_sistema" table="public.persona"
+	 concurrent="false" unique="true" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="90">
+		<idxelement use-sorting="false">
+			<column name="correo"/>
+		</idxelement>
+	<predicate> <![CDATA[tipo_usuario::text = 'SISTEMA'::text]]> </predicate>
+</index>
+
+<index name="ix_inquilino_persona" table="public.inquilino"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="90">
+		<idxelement use-sorting="false">
+			<column name="id_persona"/>
+		</idxelement>
+</index>
+
+<index name="ix_admin_ext_persona" table="public.administrador_externo"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="90">
+		<idxelement use-sorting="false">
+			<column name="id_persona"/>
+		</idxelement>
+</index>
+
+<constraint name="fk_usuario_persona" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.persona" table="public.usuario_sistema">
+	<columns names="id_persona,tipo_usuario" ref-type="src-columns"/>
+	<columns names="id_persona,tipo_usuario" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_inmueble_propietario" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.usuario_sistema" table="public.inmueble">
+	<columns names="id_propietario" ref-type="src-columns"/>
+	<columns names="id_usuario" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_hist_mod_inmueble" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.inmueble" table="public.historial_modalidad">
+	<columns names="id_inmueble" ref-type="src-columns"/>
+	<columns names="id_inmueble" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_sol_cambio_inmueble" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.inmueble" table="public.solicitud_cambio_inmueble">
+	<columns names="id_inmueble" ref-type="src-columns"/>
+	<columns names="id_inmueble" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_sol_cambio_admin" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.usuario_sistema" table="public.solicitud_cambio_inmueble">
+	<columns names="id_admin_solicitante" ref-type="src-columns"/>
+	<columns names="id_usuario" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_inquilino_propietario" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.usuario_sistema" table="public.inquilino">
+	<columns names="id_propietario" ref-type="src-columns"/>
+	<columns names="id_usuario" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_inquilino_persona" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.persona" table="public.inquilino">
+	<columns names="id_persona,tipo_usuario" ref-type="src-columns"/>
+	<columns names="id_persona,tipo_usuario" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_ctrad_inmueble" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.inmueble" table="public.contrato_tradicional">
+	<columns names="id_inmueble" ref-type="src-columns"/>
+	<columns names="id_inmueble" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_ctrad_inquilino" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.inquilino" table="public.contrato_tradicional">
+	<columns names="id_inquilino" ref-type="src-columns"/>
+	<columns names="id_inquilino" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_admin_ext_propietario" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.usuario_sistema" table="public.administrador_externo">
+	<columns names="id_propietario" ref-type="src-columns"/>
+	<columns names="id_usuario" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_admin_ext_persona" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.persona" table="public.administrador_externo">
+	<columns names="id_persona,tipo_usuario" ref-type="src-columns"/>
+	<columns names="id_persona,tipo_usuario" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_cadmin_inmueble" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.inmueble" table="public.contrato_admin_externo">
+	<columns names="id_inmueble" ref-type="src-columns"/>
+	<columns names="id_inmueble" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_cadmin_externo" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.administrador_externo" table="public.contrato_admin_externo">
+	<columns names="id_admin_externo" ref-type="src-columns"/>
+	<columns names="id_admin_externo" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_bien_inmueble" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.inmueble" table="public.bien_inventario">
+	<columns names="id_inmueble" ref-type="src-columns"/>
+	<columns names="id_inmueble" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_hist_inv_bien" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.bien_inventario" table="public.historial_inventario">
+	<columns names="id_bien" ref-type="src-columns"/>
+	<columns names="id_bien" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_hist_inv_usuario" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.usuario_sistema" table="public.historial_inventario">
+	<columns names="id_usuario" ref-type="src-columns"/>
+	<columns names="id_usuario" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_acta_inmueble" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.inmueble" table="public.acta_entrega_inventario">
+	<columns names="id_inmueble" ref-type="src-columns"/>
+	<columns names="id_inmueble" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_acta_inquilino" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.inquilino" table="public.acta_entrega_inventario">
+	<columns names="id_inquilino" ref-type="src-columns"/>
+	<columns names="id_inquilino" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_acta_admin_ext" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.administrador_externo" table="public.acta_entrega_inventario">
+	<columns names="id_admin_externo" ref-type="src-columns"/>
+	<columns names="id_admin_externo" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_liq_contrato_admin" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.contrato_admin_externo" table="public.liquidacion_temporal">
+	<columns names="id_contrato_admin" ref-type="src-columns"/>
+	<columns names="id_contrato_admin" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_liq_contrato_inmueble" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.contrato_admin_externo" table="public.liquidacion_temporal">
+	<columns names="id_contrato_admin,id_inmueble" ref-type="src-columns"/>
+	<columns names="id_contrato_admin,id_inmueble" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_liq_inmueble" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.inmueble" table="public.liquidacion_temporal">
+	<columns names="id_inmueble" ref-type="src-columns"/>
+	<columns names="id_inmueble" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_fact_liquidacion" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.liquidacion_temporal" table="public.factura_admin_externo">
+	<columns names="id_liquidacion" ref-type="src-columns"/>
+	<columns names="id_liquidacion" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_cobro_contrato" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.contrato_tradicional" table="public.cobro_tradicional">
+	<columns names="id_contrato_trad" ref-type="src-columns"/>
+	<columns names="id_contrato_trad" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_cobro_inmueble" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.inmueble" table="public.cobro_tradicional">
+	<columns names="id_inmueble" ref-type="src-columns"/>
+	<columns names="id_inmueble" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_cobro_inquilino" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.inquilino" table="public.cobro_tradicional">
+	<columns names="id_inquilino" ref-type="src-columns"/>
+	<columns names="id_inquilino" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_cobro_contrato_datos" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.contrato_tradicional" table="public.cobro_tradicional">
+	<columns names="id_contrato_trad,id_inmueble,id_inquilino" ref-type="src-columns"/>
+	<columns names="id_contrato_trad,id_inmueble,id_inquilino" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_recibo_cobro" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.cobro_tradicional" table="public.recibo_cobro">
+	<columns names="id_cobro" ref-type="src-columns"/>
+	<columns names="id_cobro" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_egreso_inmueble" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.inmueble" table="public.egreso">
+	<columns names="id_inmueble" ref-type="src-columns"/>
+	<columns names="id_inmueble" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_egreso_usuario" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.usuario_sistema" table="public.egreso">
+	<columns names="id_usuario_registro" ref-type="src-columns"/>
+	<columns names="id_usuario" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_bitacora_usuario" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.usuario_sistema" table="public.bitacora_auditoria">
+	<columns names="id_usuario" ref-type="src-columns"/>
+	<columns names="id_usuario" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_cp_contador" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.usuario_sistema" table="public.contador_propietario">
+	<columns names="id_contador" ref-type="src-columns"/>
+	<columns names="id_usuario" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_cp_propietario" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.usuario_sistema" table="public.contador_propietario">
+	<columns names="id_propietario" ref-type="src-columns"/>
+	<columns names="id_usuario" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_aviso_usuario" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.usuario_sistema" table="public.aviso">
+	<columns names="id_usuario_destino" ref-type="src-columns"/>
+	<columns names="id_usuario" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_aviso_ctrad" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.contrato_tradicional" table="public.aviso">
+	<columns names="id_contrato_trad" ref-type="src-columns"/>
+	<columns names="id_contrato_trad" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_aviso_cadmin" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.contrato_admin_externo" table="public.aviso">
+	<columns names="id_contrato_admin" ref-type="src-columns"/>
+	<columns names="id_contrato_admin" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_aviso_solicitud" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.solicitud_cambio_inmueble" table="public.aviso">
+	<columns names="id_solicitud" ref-type="src-columns"/>
+	<columns names="id_solicitud" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_ip_inmueble" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.inmueble" table="public.inmueble_propietario">
+	<columns names="id_inmueble" ref-type="src-columns"/>
+	<columns names="id_inmueble" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_ip_propietario" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.usuario_sistema" table="public.inmueble_propietario">
+	<columns names="id_propietario" ref-type="src-columns"/>
+	<columns names="id_usuario" ref-type="dst-columns"/>
+</constraint>
+
+<relationship name="rel_usuario_sistema_persona" type="relfk" layers="0"
+	 custom-color="#05caed"
+	 src-table="public.usuario_sistema"
+	 dst-table="public.persona" reference-fk="fk_usuario_persona"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_inmueble_usuario_sistema" type="relfk" layers="0"
+	 custom-color="#c88fac"
+	 src-table="public.inmueble"
+	 dst-table="public.usuario_sistema" reference-fk="fk_inmueble_propietario"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_historial_modalidad_inmueble" type="relfk" layers="0"
+	 custom-color="#57fde7"
+	 src-table="public.historial_modalidad"
+	 dst-table="public.inmueble" reference-fk="fk_hist_mod_inmueble"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_solicitud_cambio_inmueble_inmueble" type="relfk" layers="0"
+	 custom-color="#a0fc95"
+	 src-table="public.solicitud_cambio_inmueble"
+	 dst-table="public.inmueble" reference-fk="fk_sol_cambio_inmueble"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_solicitud_cambio_inmueble_usuario_sistema" type="relfk" layers="0"
+	 custom-color="#cf8e16"
+	 src-table="public.solicitud_cambio_inmueble"
+	 dst-table="public.usuario_sistema" reference-fk="fk_sol_cambio_admin"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_inquilino_usuario_sistema" type="relfk" layers="0"
+	 custom-color="#8bbdf3"
+	 src-table="public.inquilino"
+	 dst-table="public.usuario_sistema" reference-fk="fk_inquilino_propietario"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_inquilino_persona" type="relfk" layers="0"
+	 custom-color="#ead30e"
+	 src-table="public.inquilino"
+	 dst-table="public.persona" reference-fk="fk_inquilino_persona"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_contrato_tradicional_inmueble" type="relfk" layers="0"
+	 custom-color="#53eff3"
+	 src-table="public.contrato_tradicional"
+	 dst-table="public.inmueble" reference-fk="fk_ctrad_inmueble"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_contrato_tradicional_inquilino" type="relfk" layers="0"
+	 custom-color="#e83bc1"
+	 src-table="public.contrato_tradicional"
+	 dst-table="public.inquilino" reference-fk="fk_ctrad_inquilino"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_administrador_externo_usuario_sistema" type="relfk" layers="0"
+	 custom-color="#4e56f6"
+	 src-table="public.administrador_externo"
+	 dst-table="public.usuario_sistema" reference-fk="fk_admin_ext_propietario"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_administrador_externo_persona" type="relfk" layers="0"
+	 custom-color="#184f86"
+	 src-table="public.administrador_externo"
+	 dst-table="public.persona" reference-fk="fk_admin_ext_persona"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_contrato_admin_externo_inmueble" type="relfk" layers="0"
+	 custom-color="#01e58d"
+	 src-table="public.contrato_admin_externo"
+	 dst-table="public.inmueble" reference-fk="fk_cadmin_inmueble"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_contrato_admin_externo_administrador_externo" type="relfk" layers="0"
+	 custom-color="#1e8bb7"
+	 src-table="public.contrato_admin_externo"
+	 dst-table="public.administrador_externo" reference-fk="fk_cadmin_externo"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_bien_inventario_inmueble" type="relfk" layers="0"
+	 custom-color="#c14a30"
+	 src-table="public.bien_inventario"
+	 dst-table="public.inmueble" reference-fk="fk_bien_inmueble"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_historial_inventario_bien_inventario" type="relfk" layers="0"
+	 custom-color="#7493e0"
+	 src-table="public.historial_inventario"
+	 dst-table="public.bien_inventario" reference-fk="fk_hist_inv_bien"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_historial_inventario_usuario_sistema" type="relfk" layers="0"
+	 custom-color="#ecd296"
+	 src-table="public.historial_inventario"
+	 dst-table="public.usuario_sistema" reference-fk="fk_hist_inv_usuario"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_acta_entrega_inventario_inmueble" type="relfk" layers="0"
+	 custom-color="#a22c29"
+	 src-table="public.acta_entrega_inventario"
+	 dst-table="public.inmueble" reference-fk="fk_acta_inmueble"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_acta_entrega_inventario_inquilino" type="relfk" layers="0"
+	 custom-color="#714616"
+	 src-table="public.acta_entrega_inventario"
+	 dst-table="public.inquilino" reference-fk="fk_acta_inquilino"
+	 src-required="false" dst-required="false"/>
+
+<relationship name="rel_acta_entrega_inventario_administrador_externo" type="relfk" layers="0"
+	 custom-color="#d148a7"
+	 src-table="public.acta_entrega_inventario"
+	 dst-table="public.administrador_externo" reference-fk="fk_acta_admin_ext"
+	 src-required="false" dst-required="false"/>
+
+<relationship name="rel_liquidacion_temporal_contrato_admin_externo" type="relfk" layers="0"
+	 custom-color="#47ecd4"
+	 src-table="public.liquidacion_temporal"
+	 dst-table="public.contrato_admin_externo" reference-fk="fk_liq_contrato_admin"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_liquidacion_temporal_contrato_admin_externo1" type="relfk" layers="0"
+	 custom-color="#1b5426"
+	 src-table="public.liquidacion_temporal"
+	 dst-table="public.contrato_admin_externo" reference-fk="fk_liq_contrato_inmueble"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_liquidacion_temporal_inmueble" type="relfk" layers="0"
+	 custom-color="#00ac85"
+	 src-table="public.liquidacion_temporal"
+	 dst-table="public.inmueble" reference-fk="fk_liq_inmueble"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_factura_admin_externo_liquidacion_temporal" type="relfk" layers="0"
+	 custom-color="#00d4f7"
+	 src-table="public.factura_admin_externo"
+	 dst-table="public.liquidacion_temporal" reference-fk="fk_fact_liquidacion"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_cobro_tradicional_contrato_tradicional" type="relfk" layers="0"
+	 custom-color="#bee8dc"
+	 src-table="public.cobro_tradicional"
+	 dst-table="public.contrato_tradicional" reference-fk="fk_cobro_contrato"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_cobro_tradicional_inmueble" type="relfk" layers="0"
+	 custom-color="#561241"
+	 src-table="public.cobro_tradicional"
+	 dst-table="public.inmueble" reference-fk="fk_cobro_inmueble"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_cobro_tradicional_inquilino" type="relfk" layers="0"
+	 custom-color="#bf05e0"
+	 src-table="public.cobro_tradicional"
+	 dst-table="public.inquilino" reference-fk="fk_cobro_inquilino"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_cobro_tradicional_contrato_tradicional1" type="relfk" layers="0"
+	 custom-color="#7a313e"
+	 src-table="public.cobro_tradicional"
+	 dst-table="public.contrato_tradicional" reference-fk="fk_cobro_contrato_datos"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_recibo_cobro_cobro_tradicional" type="relfk" layers="0"
+	 custom-color="#81e78d"
+	 src-table="public.recibo_cobro"
+	 dst-table="public.cobro_tradicional" reference-fk="fk_recibo_cobro"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_egreso_inmueble" type="relfk" layers="0"
+	 custom-color="#9e4b30"
+	 src-table="public.egreso"
+	 dst-table="public.inmueble" reference-fk="fk_egreso_inmueble"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_egreso_usuario_sistema" type="relfk" layers="0"
+	 custom-color="#218de8"
+	 src-table="public.egreso"
+	 dst-table="public.usuario_sistema" reference-fk="fk_egreso_usuario"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_bitacora_auditoria_usuario_sistema" type="relfk" layers="0"
+	 custom-color="#44677c"
+	 src-table="public.bitacora_auditoria"
+	 dst-table="public.usuario_sistema" reference-fk="fk_bitacora_usuario"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_contador_propietario_usuario_sistema" type="relfk" layers="0"
+	 custom-color="#bf651b"
+	 src-table="public.contador_propietario"
+	 dst-table="public.usuario_sistema" reference-fk="fk_cp_contador"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_contador_propietario_usuario_sistema1" type="relfk" layers="0"
+	 custom-color="#3e6beb"
+	 src-table="public.contador_propietario"
+	 dst-table="public.usuario_sistema" reference-fk="fk_cp_propietario"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_aviso_usuario_sistema" type="relfk" layers="0"
+	 custom-color="#0284bb"
+	 src-table="public.aviso"
+	 dst-table="public.usuario_sistema" reference-fk="fk_aviso_usuario"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_aviso_contrato_tradicional" type="relfk" layers="0"
+	 custom-color="#396ee1"
+	 src-table="public.aviso"
+	 dst-table="public.contrato_tradicional" reference-fk="fk_aviso_ctrad"
+	 src-required="false" dst-required="false"/>
+
+<relationship name="rel_aviso_contrato_admin_externo" type="relfk" layers="0"
+	 custom-color="#1ebc64"
+	 src-table="public.aviso"
+	 dst-table="public.contrato_admin_externo" reference-fk="fk_aviso_cadmin"
+	 src-required="false" dst-required="false"/>
+
+<relationship name="rel_aviso_solicitud_cambio_inmueble" type="relfk" layers="0"
+	 custom-color="#2fc878"
+	 src-table="public.aviso"
+	 dst-table="public.solicitud_cambio_inmueble" reference-fk="fk_aviso_solicitud"
+	 src-required="false" dst-required="false"/>
+
+<relationship name="rel_inmueble_propietario_inmueble" type="relfk" layers="0"
+	 custom-color="#1d8f91"
+	 src-table="public.inmueble_propietario"
+	 dst-table="public.inmueble" reference-fk="fk_ip_inmueble"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_inmueble_propietario_usuario_sistema" type="relfk" layers="0"
+	 custom-color="#d9bd35"
+	 src-table="public.inmueble_propietario"
+	 dst-table="public.usuario_sistema" reference-fk="fk_ip_propietario"
+	 src-required="false" dst-required="true"/>
+
+</dbmodel>
