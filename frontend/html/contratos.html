@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="css/estilos.css">
+  <title>Contratos · Gestión Inmobiliaria</title>
+</head>
+<body>
+  <!-- PANT-03 / PROP-03 / CONT-02 / ADM-05 · RF-08, RF-15, RF-09 (PDF), RF-02 (el contador no elimina) -->
+  <div id="menu"></div>
+  <main class="contenido">
+    <h1 class="titulo">Contratos</h1>
+    <p class="subtitulo" id="subtitulo">Contratos de renta tradicional y de administradores externos. Puedes subirlos y eliminarlos.</p>
+    <div id="mensaje" hidden></div>
+    <div class="guia" id="guia" hidden></div>
+    <div class="pestanas">
+      <button id="pTrad" class="activa" onclick="pestana('trad')">Renta tradicional</button>
+      <button id="pTemp" onclick="pestana('temp')">Administradores externos</button>
+    </div>
+
+    <!-- ===================== Renta tradicional (RF-08) ===================== -->
+    <div id="vistaTrad">
+      <section class="tarjeta">
+        <div class="table-responsive"><table class="tabla">
+          <thead><tr><th>Inmueble</th><th>Inquilino</th><th>Inicio</th><th>Fin</th><th>Valor mensual</th><th>Garantía</th><th>Aviso</th><th>Estado</th><th></th></tr></thead>
+          <tbody id="tablaTrad"></tbody></table></div>
+      </section>
+      <section class="tarjeta">
+        <h2>Registrar contrato de renta tradicional</h2>
+        <div class="pasos" id="pasosTrad"><span>1 · Inmueble e inquilino</span><span>2 · Fechas y aviso</span><span>3 · Valores</span><span>4 · PDF (opcional)</span><span>5 · Guardar</span></div>
+        <form id="formTrad" class="row g-3">
+          <div class="col-md-4"><label class="form-label">Inmueble *</label><select class="form-select" id="t_inmueble" data-campo="id_inmueble" required></select></div>
+          <div class="col-md-4"><label class="form-label">Inquilino *</label><select class="form-select" id="t_inquilino" data-campo="id_inquilino" required></select>
+            <div class="form-text"><button type="button" class="btn btn-link btn-sm p-0" onclick="abrirInquilino()">+ Registrar inquilino nuevo aquí (persona o empresa)</button></div></div>
+          <div class="col-md-4"><label class="form-label">Días de aviso *</label>
+            <select class="form-select" id="t_dias" data-campo="dias_aviso_vencimiento"><option value="30">30</option><option value="15">15</option></select>
+            <div class="form-text">15 o 30 días antes del fin</div></div>
+          <div class="col-md-3"><label class="form-label">Fecha de inicio *</label><input class="form-control" type="date" id="t_inicio" data-campo="fecha_inicio" required></div>
+          <div class="col-md-3"><label class="form-label">Fecha de fin *</label><input class="form-control" type="date" id="t_fin" data-campo="fecha_fin" data-despues-de="t_inicio" required></div>
+          <div class="col-md-3"><label class="form-label">Valor mensual (USD) *</label><input class="form-control" type="number" step="0.01" min="0.01" id="t_valor" data-campo="valor_mensual" required></div>
+          <div class="col-md-3"><label class="form-label">Garantía (USD) *</label><input class="form-control" type="number" step="0.01" min="0" id="t_garantia" data-campo="monto_garantia" required></div>
+          <div class="col-12"><div class="zona-archivo" id="zonaTrad"></div><input type="file" id="archivoTrad" accept=".pdf,application/pdf" hidden></div>
+          <div class="col-12 d-flex justify-content-end gap-2">
+            <button type="reset" class="btn btn-cancelar">Cancelar</button><button class="btn btn-inmo">Guardar contrato</button></div>
+        </form>
+      </section>
+    </div>
+
+    <!-- ============== Administradores externos / renta temporal (RF-15) ============== -->
+    <div id="vistaTemp" hidden>
+      <section class="tarjeta">
+        <h2>Asignaciones de administradores externos</h2>
+        <div class="table-responsive"><table class="tabla">
+          <thead><tr><th>Inmueble</th><th>Administrador externo</th><th>Plataforma</th><th>Comisión</th><th>Vigencia</th><th>Aviso</th><th>Estado</th><th></th></tr></thead>
+          <tbody id="tablaTemp"></tbody></table></div>
+      </section>
+      <section class="tarjeta">
+        <h2>Nueva asignación</h2>
+        <form id="formTemp" class="row g-3">
+          <div class="col-md-4"><label class="form-label">Inmueble de renta temporal *</label><select class="form-select" id="m_inmueble" data-campo="id_inmueble" required></select></div>
+          <div class="col-md-4"><label class="form-label">Administrador externo *</label><select class="form-select" id="m_admin" data-campo="id_admin_externo" required></select>
+            <div class="form-check mt-1"><input class="form-check-input" type="checkbox" id="m_nuevo"><label class="form-check-label small" for="m_nuevo">Registrar uno nuevo desde aquí</label></div></div>
+          <div class="col-md-2"><label class="form-label">Plataforma *</label>
+            <select class="form-select" id="m_plataforma"><option value="AIRBNB">Airbnb</option><option value="BOOKING">Booking</option><option value="OTRA">Otra</option></select></div>
+          <div class="col-md-2" id="bloqueOtra" hidden><label class="form-label">¿Cuál? *</label><input class="form-control" id="m_otra" data-campo="plataforma_otra" placeholder="Ej: Vrbo" required maxlength="50"></div>
+          <div class="col-12" id="bloqueNuevo" hidden>
+            <div class="row g-2 p-2 rounded" style="background:#F4FAF9">
+              <div class="col-md-3"><label class="form-label">Tipo</label><select class="form-select" id="n_tipo_persona"><option value="NATURAL">Persona · cédula</option><option value="EMPRESA">Empresa · RUC</option></select></div>
+              <div class="col-md-3"><label class="form-label">Cédula o RUC *</label><input class="form-control" id="n_identificacion" data-tipo="identificacion" data-doc="n_tipo_persona"></div>
+              <div class="col-md-3"><label class="form-label">Nombres o razón social *</label><input class="form-control" id="n_nombres" maxlength="100"></div>
+              <div class="col-md-3" id="n_bloqueApellidos"><label class="form-label">Apellidos *</label><input class="form-control" id="n_apellidos" maxlength="100"></div>
+              <div class="col-md-4"><label class="form-label">Correo *</label><input class="form-control" type="email" id="n_correo"></div>
+              <div class="col-md-4"><label class="form-label">Teléfono</label><input class="form-control" id="n_telefono" data-tipo="telefono"></div>
+              <div class="col-md-4"><label class="form-label">Dirección</label><input class="form-control" id="n_direccion"></div>
+            </div>
+          </div>
+          <div class="col-md-3"><label class="form-label">Comisión (%) *</label><input class="form-control" type="number" step="0.01" min="20" max="30" id="m_porcentaje" data-campo="porcentaje_comision" required>
+            <div class="form-text">Entre 20 % y 30 %</div></div>
+          <div class="col-md-3"><label class="form-label">Fecha de inicio *</label><input class="form-control" type="date" id="m_inicio" data-campo="fecha_inicio" required></div>
+          <div class="col-md-3"><label class="form-label">Fecha de fin *</label><input class="form-control" type="date" id="m_fin" data-campo="fecha_fin" data-despues-de="m_inicio" required></div>
+          <div class="col-md-3"><label class="form-label">Días de aviso *</label><select class="form-select" id="m_dias" data-campo="dias_aviso_vencimiento"><option value="30">30</option><option value="15">15</option></select></div>
+          <div class="col-12"><div class="zona-archivo" id="zonaTemp"></div><input type="file" id="archivoTemp" accept=".pdf,application/pdf" hidden></div>
+          <div class="col-12 d-flex justify-content-end gap-2">
+            <button type="reset" class="btn btn-cancelar">Cancelar</button><button class="btn btn-inmo">Guardar asignación</button></div>
+        </form>
+      </section>
+    </div>
+    <input type="file" id="archivoPdf" accept=".pdf,application/pdf" hidden>
+
+    <!-- Registrar inquilino sin salir del contrato (sesión de validación 10/12/2026, INC-16) -->
+    <div class="modal fade" id="modalInquilino" tabindex="-1" aria-labelledby="tituloModalInq" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content">
+        <form id="formInquilino">
+          <div class="modal-header"><h2 class="modal-title fs-5" id="tituloModalInq">Registrar inquilino</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div>
+          <div class="modal-body row g-3">
+            <p class="text-secondary small mb-0">Al guardar, el inquilino queda elegido en el contrato y sigue con las fechas y valores.</p>
+            <div class="col-md-4"><label class="form-label">Tipo *</label>
+              <select class="form-select" id="q_tipo_persona"><option value="NATURAL">Persona natural</option><option value="EMPRESA">Empresa</option></select></div>
+            <div class="col-md-4"><label class="form-label">Documento *</label>
+              <select class="form-select" id="q_tipo_identificacion"><option value="CEDULA">Cédula</option><option value="RUC">RUC</option><option value="PASAPORTE">Pasaporte</option></select></div>
+            <div class="col-md-4"><label class="form-label">Número *</label>
+              <input class="form-control" id="q_identificacion" required data-tipo="identificacion" data-doc="q_tipo_identificacion"></div>
+            <div class="col-md-6"><label class="form-label" id="q_etiquetaNombres">Nombres *</label><input class="form-control" id="q_nombres" required maxlength="100"></div>
+            <div class="col-md-6" id="q_bloqueApellidos"><label class="form-label">Apellidos *</label><input class="form-control" id="q_apellidos" required maxlength="100"></div>
+            <div class="col-md-4"><label class="form-label">Correo electrónico *</label><input class="form-control" id="q_correo" type="email" required maxlength="150"></div>
+            <div class="col-md-4"><label class="form-label">Teléfono</label><input class="form-control" id="q_telefono" data-tipo="telefono"></div>
+            <div class="col-md-4"><label class="form-label">Dirección</label><input class="form-control" id="q_direccion" maxlength="255"></div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-cancelar" data-bs-dismiss="modal">Volver al contrato</button>
+            <button class="btn btn-inmo">Guardar y seguir con el contrato</button></div>
+        </form>
+      </div></div>
+    </div>
+    <div class="pie-pantalla" id="pie">PROP-03 · Contratos</div>
+  </main>
+
+  <script src="bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="js/cliente_http/api.js"></script>
+  <script src="js/menu.js"></script>
+  <script src="js/proceso.js"></script>
+  <script src="js/validacion.js"></script>
+  <script>
+    let yo = null, pdfDestino = null;
+    const val = (id) => document.getElementById(id).value;
+    const ESTADO = { VIGENTE: "chip-verde", FINALIZADO: "chip-gris", ANULADO: "chip-rojo" };
+    const TEXTO_ZONA = "Arrastra aquí el contrato notarizado · solo PDF (máx. 10 MB)";
+    const zonaTrad = zonaArchivo("zonaTrad", "archivoTrad", TEXTO_ZONA);
+    const zonaTemp = zonaArchivo("zonaTemp", "archivoTemp", TEXTO_ZONA);
+
+    function pestana(cual) {
+      document.getElementById("vistaTrad").hidden = cual !== "trad";
+      document.getElementById("vistaTemp").hidden = cual !== "temp";
+      document.getElementById("pTrad").classList.toggle("activa", cual === "trad");
+      document.getElementById("pTemp").classList.toggle("activa", cual === "temp");
+      history.replaceState(null, "", cual === "temp" ? "#temporales" : "#");
+    }
+
+    function acciones(tipo, c) {
+      const pdf = c.tiene_pdf
+        ? `<a class="btn btn-borde" href="${API}/contratos/${tipo}/${c.id}/pdf">Ver PDF</a>`
+        : `<button class="btn btn-borde" onclick="elegirPdf('${tipo}', ${c.id})">Subir PDF</button>`;
+      const eliminar = yo.rol !== "CONTADOR" && c.estado === "VIGENTE"
+        ? ` ${botonIcono("borrar", "Eliminar este contrato", `anular('${tipo}', ${c.id})`)}` : "";
+      return `<td class="acciones">${pdf}${eliminar}</td>`;
+    }
+    const aviso = (d) => `<span class="chip ${d === 30 ? "chip-ambar" : "chip-gris"}">${d} días</span>`;
+    const estado = (c) => `<span class="chip ${ESTADO[c.estado]}">${c.estado.charAt(0) + c.estado.slice(1).toLowerCase()}</span>`;
+
+    async function cargar() {
+      const trad = await api("GET", "/contratos/tradicionales");
+      document.getElementById("tablaTrad").innerHTML = trad.map((c) => `
+        <tr><td>${seguro(c.inmueble)}</td><td>${seguro(c.inquilino)}</td><td>${fechaCorta(c.fecha_inicio)}</td><td>${fechaCorta(c.fecha_fin)}</td>
+        <td>${usd(c.valor_mensual)}</td><td>${usd(c.monto_garantia)}</td><td>${aviso(c.dias_aviso_vencimiento)}</td><td>${estado(c)}</td>${acciones("tradicionales", c)}</tr>`).join("")
+        || '<tr><td colspan="9" class="text-secondary">Todavía no hay contratos</td></tr>';
+      const temp = await api("GET", "/contratos/temporales");
+      document.getElementById("tablaTemp").innerHTML = temp.map((c) => `
+        <tr><td>${seguro(c.inmueble)}</td><td>${seguro(c.administrador)}</td><td><span class="chip chip-ambar">${seguro(c.plataforma)}</span></td>
+        <td>${Number(c.porcentaje_comision)} %</td><td>${fechaCorta(c.fecha_inicio)} – ${fechaCorta(c.fecha_fin)}</td><td>${aviso(c.dias_aviso_vencimiento)}</td>
+        <td>${estado(c)}</td>${acciones("temporales", c)}</tr>`).join("")
+        || '<tr><td colspan="8" class="text-secondary">Todavía no hay asignaciones</td></tr>';
+    }
+
+    // RF-09: subir el PDF a un contrato ya registrado
+    function elegirPdf(tipo, id) {
+      pdfDestino = `/contratos/${tipo}/${id}/pdf`;
+      document.getElementById("archivoPdf").value = "";
+      document.getElementById("archivoPdf").click();
+    }
+    async function subirPdf(ruta, archivo) {
+      const datos = new FormData();
+      datos.append("archivo", archivo);
+      await apiArchivo(ruta, datos);
+    }
+    document.getElementById("archivoPdf").addEventListener("change", async (e) => {
+      if (!e.target.files.length) return;
+      try { await subirPdf(pdfDestino, e.target.files[0]); mostrarMensaje("PDF guardado", "success"); cargar(); }
+      catch (err) { mostrarMensaje(err.message); }
+    });
+
+    async function anular(tipo, id) {
+      if (!await confirmar({ titulo: "¿Eliminar este contrato?", texto: "No se borra del todo: queda guardado como ANULADO y ya no cuenta como vigente." })) return;
+      try { await api("PUT", `/contratos/${tipo}/${id}/anular`); mostrarMensaje("Contrato anulado", "success"); cargar(); }
+      catch (err) { mostrarMensaje(err.message); }
+    }
+
+    // Guarda el contrato y, si eligieron un PDF, lo sube enseguida
+    async function guardar(ruta, datos, zona, form) {
+      const r = await api("POST", ruta, datos);
+      let texto = "Contrato registrado.";
+      if (zona.archivo()) {
+        try { await subirPdf(`${ruta}/${r.id}/pdf`, zona.archivo()); texto += " PDF guardado."; }
+        catch (err) { texto += " Pero el PDF no se guardó: " + err.message; }
+      }
+      const inmueble = inmuebles.find((i) => i.id === datos.id_inmueble);
+      form.reset(); zona.limpiar(); fechasPorDefecto();
+      mostrarMensaje(texto, "success");
+      guiaSiguiente(ruta.endsWith("tradicionales"), inmueble);
+      await cargarListas();
+      cargar();
+    }
+
+    document.getElementById("formTrad").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        await guardar("/contratos/tradicionales", {
+          id_inmueble: Number(val("t_inmueble")), id_inquilino: Number(val("t_inquilino")),
+          fecha_inicio: val("t_inicio"), fecha_fin: val("t_fin"), valor_mensual: val("t_valor"),
+          monto_garantia: val("t_garantia"), dias_aviso_vencimiento: Number(val("t_dias")),
+        }, zonaTrad, e.target);
+      } catch (err) { Validacion.mostrarError(e.target, err); }
+    });
+
+    document.getElementById("m_nuevo").addEventListener("change", (e) => {
+      document.getElementById("bloqueNuevo").hidden = !e.target.checked;
+      document.getElementById("m_admin").disabled = e.target.checked;
+      ["n_identificacion", "n_nombres", "n_apellidos", "n_correo"].forEach((id) => (document.getElementById(id).required = e.target.checked));
+    });
+    document.getElementById("n_tipo_persona").addEventListener("change", (e) =>   // una empresa no tiene apellidos
+      (document.getElementById("n_bloqueApellidos").hidden = e.target.value === "EMPRESA"));
+    document.getElementById("m_plataforma").addEventListener("change", (e) => (document.getElementById("bloqueOtra").hidden = e.target.value !== "OTRA"));
+    document.getElementById("formTemp").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const datos = {
+        id_inmueble: Number(val("m_inmueble")), plataforma: val("m_plataforma"), plataforma_otra: val("m_otra"),
+        porcentaje_comision: val("m_porcentaje"), fecha_inicio: val("m_inicio"), fecha_fin: val("m_fin"),
+        dias_aviso_vencimiento: Number(val("m_dias")),
+      };
+      if (document.getElementById("m_nuevo").checked) {
+        datos.nuevo_administrador = {};
+        ["tipo_persona", "identificacion", "correo", "nombres", "apellidos", "telefono", "direccion"]
+          .forEach((c) => (datos.nuevo_administrador[c] = val("n_" + c)));
+      } else {
+        datos.id_admin_externo = Number(val("m_admin"));
+      }
+      try {
+        await guardar("/contratos/temporales", datos, zonaTemp, e.target);
+        document.getElementById("bloqueNuevo").hidden = true;
+        document.getElementById("m_admin").disabled = false;
+      } catch (err) { Validacion.mostrarError(e.target, err); }
+    });
+
+    document.getElementById("formTemp").addEventListener("reset", () => setTimeout(() =>   // al cancelar, todo vuelve al inicio
+      ["m_nuevo", "m_plataforma", "n_tipo_persona"].forEach((id) => document.getElementById(id).dispatchEvent(new Event("change")))));
+
+    // Después de guardar: qué sigue en el proceso (usabilidad, INC-16)
+    function guiaSiguiente(tradicional, inmueble) {
+      const g = document.getElementById("guia");
+      const nombre = inmueble ? seguro(inmueble.nombre) : "el inmueble";
+      const pasos = [];
+      if (tradicional) pasos.push(`<a class="btn btn-inmo btn-sm" href="ingresos_egresos.html">Registrar el cobro de la garantía</a>`);
+      if (inmueble && inmueble.es_amoblado) pasos.push(`<a class="btn btn-borde" href="inventario.html?inmueble=${inmueble.id}">Registrar el inventario</a>`);
+      g.innerHTML = `<div><b>Contrato de ${nombre} registrado.</b> ¿Qué sigue?</div><div class="d-flex gap-2 flex-wrap">${pasos.join("")}
+        <button type="button" class="btn btn-borde" onclick="this.closest('.guia').hidden = true">Registrar otro contrato</button></div>`;
+      g.hidden = false;
+      g.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    // Pasos del formulario: se marcan en verde los que ya están completos (guía al usuario, INC-16)
+    function actualizarPasos() {
+      const ok = (ids) => ids.every((id) => val(id) && !document.getElementById(id).classList.contains("is-invalid"));
+      const hechos = [ok(["t_inmueble", "t_inquilino"]), ok(["t_inicio", "t_fin", "t_dias"]), ok(["t_valor", "t_garantia"]),
+                      !!zonaTrad.archivo()];
+      const spans = document.querySelectorAll("#pasosTrad span");
+      const actual = hechos.slice(0, 3).indexOf(false);
+      spans.forEach((sp, n) => {
+        sp.classList.toggle("hecho", n < 4 && hechos[n]);
+        sp.classList.toggle("actual", n === (actual === -1 ? 4 : actual));
+      });
+    }
+    ["input", "change", "focusout"].forEach((ev) => document.getElementById("formTrad").addEventListener(ev, () => setTimeout(actualizarPasos)));
+    document.getElementById("formTrad").addEventListener("reset", () => setTimeout(actualizarPasos));
+
+    function fechasPorDefecto() {
+      const hoy = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+      ["t_inicio", "m_inicio"].forEach((id) => { if (!val(id)) document.getElementById(id).value = hoy; });
+    }
+
+    // ---------- Inquilino nuevo sin salir del contrato (INC-16) ----------
+    const modalInq = new bootstrap.Modal(document.getElementById("modalInquilino"));
+    function ajustarTipoInq() {
+      const empresa = val("q_tipo_persona") === "EMPRESA";
+      document.getElementById("q_bloqueApellidos").hidden = empresa;
+      document.getElementById("q_etiquetaNombres").textContent = empresa ? "Razón social *" : "Nombres *";
+      const ti = document.getElementById("q_tipo_identificacion");
+      if (empresa) ti.value = "RUC"; else if (ti.value === "RUC") ti.value = "CEDULA";
+    }
+    function abrirInquilino() {
+      if (!Validacion.validarCampo(document.getElementById("t_inmueble"))) return;   // primero el inmueble
+      document.getElementById("formInquilino").reset();
+      ajustarTipoInq();
+      modalInq.show();
+    }
+    document.getElementById("q_tipo_persona").addEventListener("change", ajustarTipoInq);
+    document.getElementById("modalInquilino").addEventListener("shown.bs.modal", () => document.getElementById("q_identificacion").focus());
+    document.getElementById("formInquilino").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const datos = {};
+      ["tipo_persona", "tipo_identificacion", "identificacion", "nombres", "apellidos", "correo", "telefono", "direccion"]
+        .forEach((c) => (datos[c] = val("q_" + c)));
+      // El dueño lo decide el servidor según el inmueble: con copropietarios, el contador puede
+      // atender a uno solo de ellos (antes se enviaba siempre el que registró y daba «sin permiso»)
+      if (yo.rol !== "PROPIETARIO") datos.id_inmueble = Number(val("t_inmueble"));
+      try {
+        const r = await api("POST", "/inquilinos", datos);
+        modalInq.hide();
+        const inquilinos = await api("GET", "/inquilinos");
+        document.getElementById("t_inquilino").innerHTML = opciones(inquilinos, "id", "nombre_completo");
+        document.getElementById("t_inquilino").value = r.id;
+        mostrarMensaje("Inquilino registrado y elegido en el contrato. Siga con las fechas y valores.", "success");
+        actualizarPasos();
+        document.getElementById("t_dias").focus();
+      } catch (err) { Validacion.mostrarError(e.target, err); }
+    });
+
+    let inmuebles = [];
+    async function cargarListas() {
+      inmuebles = await api("GET", "/inmuebles");
+      document.getElementById("t_inmueble").innerHTML = opciones(inmuebles.filter((i) => i.modalidad_actual === "TRADICIONAL"), "id", "nombre");
+      document.getElementById("m_inmueble").innerHTML = opciones(inmuebles.filter((i) => i.modalidad_actual === "TEMPORAL"), "id", "nombre");
+      document.getElementById("t_inquilino").innerHTML = opciones(await api("GET", "/inquilinos"), "id", "nombre_completo");
+      document.getElementById("m_admin").innerHTML = opciones(await api("GET", "/administradores-externos"), "id", "nombre_completo");
+    }
+
+    (async () => {
+      yo = await cargarMenu();
+      if (!yo) return;
+      if (yo.rol === "CONTADOR") {
+        document.getElementById("subtitulo").textContent = "Registras y consultas contratos de tus propietarios asignados. Tu rol no puede eliminarlos.";
+        document.getElementById("pie").textContent = "CONT-02 · Contratos";
+      } else if (yo.rol === "ADMIN") {
+        document.getElementById("pie").textContent = "ADM-05 · Contratos";
+      }
+      if (location.hash === "#temporales") pestana("temp");
+      await cargarListas();
+      fechasPorDefecto();
+      // Si viene de la pantalla Inquilinos con uno recién registrado, queda elegido
+      const qInq = new URLSearchParams(location.search).get("inquilino");
+      if (qInq) document.getElementById("t_inquilino").value = qInq;
+      actualizarPasos();
+      cargar();
+    })();
+  </script>
+</body>
+</html>

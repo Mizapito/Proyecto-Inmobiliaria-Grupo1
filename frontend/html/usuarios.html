@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="css/estilos.css">
+  <title>Usuarios · Gestión Inmobiliaria</title>
+</head>
+<body>
+  <!-- ADM-02 Usuarios / ADM-03 Nuevo usuario · RF-03, CR-04, CR-06 (solo administrador) -->
+  <div id="menu"></div>
+  <main class="contenido">
+    <h1 class="titulo">Usuarios</h1>
+    <p class="subtitulo">Registra, edita y desactiva propietarios y contadores. Inquilinos y administradores externos no tienen usuario.</p>
+    <div id="mensaje" hidden></div>
+
+    <section class="tarjeta">
+      <div class="d-flex flex-wrap align-items-end gap-3 mb-3">
+        <div><label class="form-label" for="buscar">Buscar</label><input class="form-control" id="buscar" placeholder="Nombre, usuario o cédula"></div>
+        <div><label class="form-label" for="filtroRol">Rol</label>
+          <select class="form-select" id="filtroRol"><option value="">Todos</option><option value="PROPIETARIO">Propietario</option><option value="CONTADOR">Contador</option><option value="ADMIN">Administrador</option></select></div>
+        <button class="btn btn-inmo ms-auto" onclick="abrirFormulario()">+ Nuevo usuario</button>
+      </div>
+      <div class="table-responsive"><table class="tabla">
+        <thead><tr><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Correo</th><th>Estado</th><th></th></tr></thead>
+        <tbody id="tabla"></tbody></table></div>
+    </section>
+
+    <!-- ADM-03 Nuevo / editar usuario -->
+    <section class="tarjeta" id="tarjetaForm" hidden>
+      <h2 id="tituloForm">Nuevo usuario</h2>
+      <form id="formUsuario" class="row g-3">
+        <input type="hidden" id="idUsuario">
+        <div class="col-md-6"><label class="form-label">Nombres *</label><input class="form-control" id="nombres" required maxlength="100"></div>
+        <div class="col-md-6"><label class="form-label">Apellidos *</label><input class="form-control" id="apellidos" required maxlength="100"></div>
+        <div class="col-md-4"><label class="form-label">Tipo de identificación *</label>
+          <select class="form-select" id="tipo_identificacion"><option value="CEDULA">Cédula</option><option value="RUC">RUC</option><option value="PASAPORTE">Pasaporte</option></select></div>
+        <div class="col-md-4"><label class="form-label">Identificación *</label><input class="form-control" id="identificacion" required data-tipo="identificacion" data-doc="tipo_identificacion"></div>
+        <div class="col-md-4"><label class="form-label">Teléfono</label><input class="form-control" id="telefono" data-tipo="telefono"></div>
+        <div class="col-md-6"><label class="form-label">Correo *</label><input class="form-control" id="correo" type="email" required maxlength="150"></div>
+        <div class="col-md-6"><label class="form-label">Dirección</label><input class="form-control" id="direccion"></div>
+        <div class="col-md-4"><label class="form-label">Rol *</label>
+          <select class="form-select" id="rol"><option value="PROPIETARIO">Propietario</option><option value="CONTADOR">Contador o asistente</option><option value="ADMIN">Administrador del sistema</option></select></div>
+        <div class="col-md-4"><label class="form-label">Nombre de usuario *</label><input class="form-control" id="nombre_usuario" required maxlength="120"></div>
+        <div class="col-md-4"><label class="form-label" id="etiquetaClave">Contraseña (mín. 8) *</label><input class="form-control" id="contrasena" type="password" minlength="8" autocomplete="new-password"></div>
+        <div class="col-12 d-flex justify-content-end gap-2">
+          <button type="button" class="btn btn-cancelar" onclick="mostrarTarjeta('tarjetaForm', false)">Cancelar</button>
+          <button class="btn btn-inmo" type="submit">Guardar usuario</button></div>
+      </form>
+    </section>
+
+    <!-- CR-04: propietarios asignados a un contador -->
+    <section class="tarjeta" id="tarjetaAsignar" hidden>
+      <h2 id="tituloAsignar">Propietarios asignados</h2>
+      <input type="hidden" id="idContador">
+      <div class="aviso-info mb-3" id="avisoAsignar" hidden>La cuenta ya está creada. Falta marcar los propietarios que va a atender:
+        sin eso no podrá registrar inquilinos ni contratos.</div>
+      <div id="listaPropietarios" class="mb-3"></div>
+      <div class="d-flex justify-content-end gap-2">
+        <button class="btn btn-cancelar" onclick="mostrarTarjeta('tarjetaAsignar', false)">Cancelar</button>
+        <button class="btn btn-inmo" onclick="guardarAsignacion()">Guardar asignación</button></div>
+    </section>
+    <div class="pie-pantalla">ADM-02 · Administrador</div>
+  </main>
+
+  <script src="bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="js/cliente_http/api.js"></script>
+  <script src="js/menu.js"></script>
+  <script src="js/proceso.js"></script>
+  <script src="js/validacion.js"></script>
+  <script>
+    let usuarios = [], yo = null;
+    const CAMPOS = ["nombres", "apellidos", "tipo_identificacion", "identificacion", "telefono", "correo", "direccion", "rol", "nombre_usuario"];
+    const CHIP_ROL = { PROPIETARIO: ["Propietario", "chip-teal"], CONTADOR: ["Contador", "chip-ambar"], ADMIN: ["Administrador", "chip-azul"] };
+
+    async function cargar() {
+      usuarios = await api("GET", "/usuarios");
+      pintar();
+    }
+
+    function pintar() {
+      const texto = document.getElementById("buscar").value.toLowerCase();
+      const rol = document.getElementById("filtroRol").value;
+      const lista = usuarios.filter((u) => (!rol || u.rol === rol)
+        && `${u.nombres} ${u.apellidos} ${u.nombre_usuario} ${u.identificacion}`.toLowerCase().includes(texto));
+      document.getElementById("tabla").innerHTML = lista.map((u) => `
+        <tr>
+          <td>${seguro(u.nombres)} ${seguro(u.apellidos)}</td>
+          <td>${seguro(u.nombre_usuario)}</td>
+          <td><span class="chip ${CHIP_ROL[u.rol][1]}">${CHIP_ROL[u.rol][0]}</span></td>
+          <td>${seguro(u.correo)}</td>
+          <td>${u.activo ? '<span class="chip chip-verde">Activo</span>' : '<span class="chip chip-gris">Inactivo</span>'}
+            ${u.rol === "CONTADOR" && u.activo && !u.propietarios_asignados ? '<span class="chip chip-rojo" title="No puede registrar inquilinos ni contratos hasta que le asigne un propietario">Sin propietarios</span>' : ""}</td>
+          <td class="acciones">
+            <button class="btn btn-borde" onclick="abrirFormulario(${u.id})">Editar</button>
+            ${u.rol === "CONTADOR" ? `<button class="btn btn-borde" onclick="abrirAsignar(${u.id})">Propietarios</button>` : ""}
+            ${u.id === yo.id ? "" : u.activo
+              ? `<button class="btn btn-peligro" onclick="cambiarEstado(${u.id}, false)">Desactivar</button>`
+              : `<button class="btn btn-borde" onclick="cambiarEstado(${u.id}, true)">Activar</button>`}
+          </td>
+        </tr>`).join("") || '<tr><td colspan="6" class="text-secondary">No hay usuarios con ese filtro</td></tr>';
+    }
+
+    function abrirFormulario(id) {
+      const u = usuarios.find((x) => x.id === id);
+      document.getElementById("formUsuario").reset();
+      document.getElementById("idUsuario").value = u ? u.id : "";
+      document.getElementById("tituloForm").textContent = u ? `Editar usuario · ${u.nombre_usuario}` : "Nuevo usuario";
+      document.getElementById("etiquetaClave").textContent = u ? "Nueva contraseña (opcional)" : "Contraseña (mín. 8) *";
+      // Al editar no se cambian rol, identificación ni nombre de usuario
+      ["rol", "identificacion", "tipo_identificacion", "nombre_usuario"].forEach((c) => (document.getElementById(c).disabled = !!u));
+      document.getElementById("contrasena").required = !u;   // al editar es opcional
+      if (u) CAMPOS.forEach((c) => (document.getElementById(c).value = u[c] || ""));
+      mostrarTarjeta("tarjetaForm");
+    }
+
+    document.getElementById("formUsuario").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const datos = {};
+      CAMPOS.forEach((c) => (datos[c] = document.getElementById(c).value));
+      datos.contrasena = document.getElementById("contrasena").value;
+      const id = document.getElementById("idUsuario").value;
+      try {
+        let nuevo = null;
+        if (id) await api("PUT", "/usuarios/" + id, datos);
+        else nuevo = await api("POST", "/usuarios", datos);
+        mostrarTarjeta("tarjetaForm", false);
+        mostrarMensaje("Usuario guardado", "success");
+        await cargar();
+        // Un contador sin propietarios asignados no puede registrar nada: se asignan enseguida
+        if (nuevo && datos.rol === "CONTADOR") await abrirAsignar(nuevo.id);
+      } catch (err) { Validacion.mostrarError(e.target, err); }
+    });
+
+    async function cambiarEstado(id, activo) {
+      const u = usuarios.find((x) => x.id === id);
+      if (!activo && !await confirmar({ titulo: "¿Desactivar esta cuenta?", si: "Sí, desactivar",
+        texto: `${u.nombres} ${u.apellidos} ya no podrá iniciar sesión. Su historial se conserva y puede activarla otra vez.` })) return;
+      try {
+        await api("PUT", "/usuarios/" + id, { nombres: u.nombres, apellidos: u.apellidos, correo: u.correo,
+                                              telefono: u.telefono, direccion: u.direccion, activo });
+        mostrarMensaje(activo ? "Cuenta activada" : "Cuenta desactivada", "success");
+        cargar();
+      } catch (err) { mostrarMensaje(err.message); }
+    }
+
+    async function abrirAsignar(idContador) {
+      const c = usuarios.find((x) => x.id === idContador);
+      const asignados = (await api("GET", `/usuarios/${idContador}/propietarios`)).map((p) => p.id);
+      const propietarios = usuarios.filter((u) => u.rol === "PROPIETARIO" && u.activo);
+      document.getElementById("idContador").value = idContador;
+      document.getElementById("tituloAsignar").textContent = `Propietarios asignados a ${c.nombres} ${c.apellidos}`;
+      document.getElementById("listaPropietarios").innerHTML = propietarios.map((p) => `
+        <div class="form-check"><input class="form-check-input" type="checkbox" value="${p.id}" id="p${p.id}" ${asignados.includes(p.id) ? "checked" : ""}>
+        <label class="form-check-label" for="p${p.id}">${seguro(p.nombres)} ${seguro(p.apellidos)}</label></div>`).join("") || "No hay propietarios activos";
+      document.getElementById("avisoAsignar").hidden = asignados.length > 0;
+      mostrarTarjeta("tarjetaAsignar");
+    }
+
+    async function guardarAsignacion() {
+      const id = document.getElementById("idContador").value;
+      const marcados = [...document.querySelectorAll("#listaPropietarios input:checked")].map((x) => Number(x.value));
+      try {
+        await api("PUT", `/usuarios/${id}/propietarios`, { propietarios: marcados });
+        mostrarTarjeta("tarjetaAsignar", false);
+        mostrarMensaje("Asignación guardada", "success");
+        cargar();
+      } catch (err) { mostrarMensaje(err.message); }
+    }
+
+    document.getElementById("buscar").addEventListener("input", pintar);
+    document.getElementById("filtroRol").addEventListener("change", pintar);
+    (async () => { yo = await cargarMenu(["ADMIN"]); if (yo) cargar(); })();
+  </script>
+</body>
+</html>

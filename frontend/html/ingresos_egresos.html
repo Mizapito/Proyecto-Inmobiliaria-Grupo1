@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="css/estilos.css">
+  <title>Ingresos y egresos · Gestión Inmobiliaria</title>
+</head>
+<body>
+  <!-- PANT-05 · COMP-F06 Ingresos y egresos · RF-19 ingresos (cobros de renta y garantía),
+       RF-21 egresos con comprobante, RF-22 quién asume.
+       Sesión de validación 10/12/2026: «Cobros» pasa a llamarse «Ingresos» (INC-18) y los egresos se
+       capturan en varias filas con confirmar / editar / quitar y un solo «Guardar» (INC-15). -->
+  <div id="menu"></div>
+  <main class="contenido">
+    <h1 class="titulo">Ingresos y egresos</h1>
+    <p class="subtitulo">Ingresos por renta y garantía, y egresos con su factura. El sistema indica quién asume cada gasto.</p>
+    <div id="mensaje" hidden></div>
+
+    <section class="tarjeta">
+      <div class="d-flex flex-wrap gap-3 align-items-end">
+        <div><label class="form-label" for="filtroInmueble">Inmueble</label>
+          <select class="form-select" id="filtroInmueble" style="min-width:260px"><option value="">Todos mis inmuebles</option></select></div>
+        <div class="text-secondary small pb-2">Al elegir un inmueble, las tablas y los formularios de abajo se ajustan a él.</div>
+      </div>
+    </section>
+
+    <!-- ===================== Ingresos (RF-19) ===================== -->
+    <section class="tarjeta">
+      <h2>Ingresos · renta y garantía</h2>
+      <div class="table-responsive"><table class="tabla">
+        <thead><tr><th>N.º</th><th>Inmueble</th><th>Inquilino</th><th>Concepto</th><th>Fecha</th><th>Monto</th><th></th></tr></thead>
+        <tbody id="tablaCobros"></tbody></table></div>
+      <div class="text-end mt-3"><button class="btn btn-inmo" onclick="abrirIngreso()">+ Registrar ingreso</button></div>
+    </section>
+
+    <section class="tarjeta" id="tarjetaCobro" hidden>
+      <h2 id="tituloCobro">Registrar ingreso</h2>
+      <form id="formCobro" class="row g-3">
+        <input type="hidden" id="c_id">
+        <div class="col-md-6"><label class="form-label">Contrato (inmueble · inquilino) *</label><select class="form-select" id="c_contrato" data-campo="id_contrato_trad" required></select>
+          <div class="form-text" id="c_sinContrato" hidden>Este inmueble no tiene contratos de renta tradicional. <a href="contratos.html">Registrar contrato</a></div></div>
+        <div class="col-md-3"><label class="form-label">Concepto *</label><select class="form-select" id="c_concepto">
+          <option value="RENTA_MENSUAL">Renta mensual</option><option value="GARANTIA">Garantía</option></select></div>
+        <div class="col-md-3"><label class="form-label">Monto (USD) *</label><input class="form-control" type="number" min="0.01" step="0.01" id="c_monto" required></div>
+        <div class="col-md-3" id="bloqueMes"><label class="form-label">Mes que paga *</label><select class="form-select" id="c_mes"></select></div>
+        <div class="col-md-3" id="bloqueAnio"><label class="form-label">Año *</label><input class="form-control" type="number" min="2000" data-entero id="c_anio" required></div>
+        <div class="col-md-3"><label class="form-label">Fecha de pago *</label><input class="form-control" type="date" id="c_fecha" data-campo="fecha_pago" data-no-futura required></div>
+        <div class="col-md-3"><label class="form-label">Observación</label><input class="form-control" id="c_obs" data-campo="observacion" maxlength="255"></div>
+        <div class="col-12 d-flex justify-content-end gap-2">
+          <button type="button" class="btn btn-cancelar" onclick="mostrarTarjeta('tarjetaCobro', false)">Cancelar</button>
+          <button class="btn btn-inmo" id="btnCobro">Guardar ingreso</button></div>
+      </form>
+    </section>
+
+    <!-- ===================== Egresos (RF-21, RF-22) ===================== -->
+    <section class="tarjeta">
+      <h2>Egresos registrados</h2>
+      <div class="table-responsive"><table class="tabla">
+        <thead><tr><th>Inmueble</th><th>Categoría</th><th>N.º factura</th><th>Fecha</th><th>Monto</th><th>Lo asume</th><th></th></tr></thead>
+        <tbody id="tablaEgresos"></tbody></table></div>
+    </section>
+
+    <section class="tarjeta" id="tarjetaEgreso" hidden>
+      <h2 id="tituloEgreso">Corregir egreso</h2>
+      <form id="formEgreso" class="row g-3">
+        <input type="hidden" id="g_id">
+        <div class="col-md-6"><label class="form-label" for="g_inmueble">Inmueble *</label>
+          <select class="form-select" id="g_inmueble" data-campo="id_inmueble" required></select></div>
+        <div class="col-md-3"><label class="form-label" for="g_categoria">Categoría *</label>
+          <select class="form-select" id="g_categoria" data-campo="categoria"></select></div>
+        <div class="col-md-3"><label class="form-label" for="g_fecha">Fecha *</label>
+          <input class="form-control" type="date" id="g_fecha" data-campo="fecha_egreso" data-no-futura required></div>
+        <div class="col-md-3"><label class="form-label" for="g_monto">Monto (USD) *</label>
+          <input class="form-control" type="number" min="0.01" step="0.01" id="g_monto" data-campo="monto" placeholder="Ej: 25.50" required></div>
+        <div class="col-md-3"><label class="form-label" for="g_factura">N.º factura</label>
+          <input class="form-control" id="g_factura" data-campo="numero_factura" maxlength="50" placeholder="Ej: 001-001-123"></div>
+        <div class="col-md-6"><label class="form-label" for="g_archivo">Cambiar el comprobante (PDF, JPG o PNG)</label>
+          <input class="form-control" type="file" id="g_archivo" data-campo="comprobante" accept=".pdf,.jpg,.jpeg,.png">
+          <div class="form-text" id="g_tieneArchivo"></div></div>
+        <div class="col-12"><label class="form-label" for="g_desc">Descripción</label>
+          <input class="form-control" id="g_desc" data-campo="descripcion" maxlength="255"></div>
+        <div class="col-12 d-flex justify-content-end gap-2">
+          <button type="button" class="btn btn-cancelar" onclick="mostrarTarjeta('tarjetaEgreso', false)">Cancelar</button>
+          <button class="btn btn-inmo">Guardar cambios</button></div>
+      </form>
+    </section>
+
+    <section class="tarjeta">
+      <h2>Registrar egresos</h2>
+      <p class="text-secondary small mb-3">Llene los datos y pulse <b>+</b> (o Enter) para pasarlos a la lista. Puede agregar varios egresos,
+        corregirlos con el lápiz (y luego el visto) o quitarlos con el tacho. Al final pulse <b>Guardar egresos</b> una sola vez.</p>
+      <form id="formFila" class="row g-3">
+        <div class="col-md-6"><label class="form-label" for="e_inmueble">Inmueble *</label>
+          <select class="form-select" id="e_inmueble" required></select></div>
+        <div class="col-md-3"><label class="form-label" for="e_categoria">Categoría *</label>
+          <select class="form-select" id="e_categoria">
+            <option value="AGUA">Agua</option><option value="LUZ">Luz</option><option value="TELEFONO">Teléfono</option>
+            <option value="INTERNET">Internet</option><option value="ALICUOTA">Alícuota</option><option value="MANTENIMIENTO">Mantenimiento</option></select></div>
+        <div class="col-md-3"><label class="form-label" for="e_fecha">Fecha *</label>
+          <input class="form-control" type="date" id="e_fecha" data-no-futura required></div>
+        <div class="col-md-3"><label class="form-label" for="e_monto">Monto (USD) *</label>
+          <input class="form-control" type="number" min="0.01" step="0.01" id="e_monto" placeholder="Ej: 25.50" required></div>
+        <div class="col-md-3"><label class="form-label" for="e_factura">N.º factura</label>
+          <input class="form-control" id="e_factura" maxlength="50" placeholder="Ej: 001-001-123"></div>
+        <div class="col-md-6"><label class="form-label" for="e_archivo">Comprobante (PDF, JPG o PNG)</label>
+          <input class="form-control" type="file" id="e_archivo" accept=".pdf,.jpg,.jpeg,.png"></div>
+        <div class="col"><label class="form-label" for="e_desc">Descripción</label>
+          <input class="form-control" id="e_desc" maxlength="255"></div>
+        <div class="col-auto d-flex align-items-end gap-2">
+          <button type="button" class="btn-cuadro" id="btnCancelarFila" title="Cancelar la corrección" aria-label="Cancelar la corrección" hidden onclick="cancelarEdicion()">✕</button>
+          <button type="submit" class="btn-cuadro agregar" id="btnFila" title="Agregar a la lista" aria-label="Agregar a la lista"></button></div>
+      </form>
+      <div class="aviso-info mt-3" id="e_asume"></div>
+      <div class="mt-3"><div class="table-responsive" id="bloquePendientes" hidden><table class="tabla">
+        <thead><tr><th>Inmueble</th><th>Categoría</th><th>N.º factura</th><th>Fecha</th><th>Monto</th><th>Comprobante</th><th>Descripción</th><th></th></tr></thead>
+        <tbody id="pendientes"></tbody></table></div></div>
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+        <div class="text-secondary" id="resumenPendientes">Todavía no hay egresos en la lista.</div>
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-cancelar" id="btnVaciar" onclick="vaciarLista()" disabled>Vaciar lista</button>
+          <button type="button" class="btn btn-inmo" id="btnGuardarEgresos" onclick="guardarEgresos()" disabled>Guardar egresos</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="js/cliente_http/api.js"></script>
+  <script src="js/menu.js"></script>
+  <script src="js/proceso.js"></script>
+  <script src="js/validacion.js"></script>
+  <script>
+    let inmuebles = [], contratos = [], pendientes = [], editando = null, cobros = [], egresos = [];
+    const puedeEliminar = true;   // los tres roles corrigen y eliminan ingresos y egresos (solo los contratos no los elimina el contador)   // editando: fila que se corrige
+    const val = (id) => document.getElementById(id).value;
+    const $ = (id) => document.getElementById(id);
+    const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+    const CATEGORIA = { AGUA: "Agua", LUZ: "Luz", TELEFONO: "Teléfono", INTERNET: "Internet", ALICUOTA: "Alícuota", MANTENIMIENTO: "Mantenimiento" };
+    const hoy = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+
+    // RF-22: la misma regla que aplica el servidor, para avisar antes de guardar
+    function asume(idInmueble, categoria) {
+      const i = inmuebles.find((x) => String(x.id) === String(idInmueble));
+      if (!i) return null;
+      return categoria === "MANTENIMIENTO" || i.modalidad_actual === "TEMPORAL" ? "PROPIETARIO" : "INQUILINO";
+    }
+    function avisoAsume() {
+      const i = inmuebles.find((x) => String(x.id) === val("e_inmueble"));
+      if (!i) { $("e_asume").hidden = true; return; }
+      $("e_asume").hidden = false;
+      const temporal = i.modalidad_actual === "TEMPORAL";
+      $("e_asume").textContent = val("e_categoria") === "MANTENIMIENTO"
+        ? "El mantenimiento lo asume siempre el propietario y se resta de su utilidad."
+        : `${i.nombre} es de renta ${temporal ? "temporal" : "tradicional"}: ` + (temporal
+          ? "este gasto lo asume el propietario y se resta de su utilidad."
+          : "este gasto lo asume el inquilino; no se resta de la utilidad del propietario.");
+    }
+    const chipAsume = (a) => a === "PROPIETARIO" ? '<span class="chip chip-teal">Propietario</span>' : '<span class="chip chip-gris">Inquilino</span>';
+
+    async function cargar() {
+      const filtro = val("filtroInmueble") ? `?id_inmueble=${val("filtroInmueble")}` : "";
+      [cobros, egresos] = await Promise.all([api("GET", "/cobros" + filtro), api("GET", "/egresos" + filtro)]);
+      $("tablaCobros").innerHTML = cobros.map((c) => `
+        <tr><td>I-${String(c.id).padStart(4, "0")}</td><td>${seguro(c.inmueble)}</td><td>${seguro(c.inquilino)}</td>
+        <td>${c.concepto === "GARANTIA" ? "Garantía" : "Renta " + MESES[c.mes - 1] + " " + c.anio}</td>
+        <td>${fechaCorta(c.fecha_pago)}</td><td>${usd(c.monto)}</td>
+        <td class="acciones"><button class="btn btn-borde" disabled title="El recibo numerado en PDF se construye en el Incremento 2 (RF-20)">Recibo PDF · I2</button>
+          ${botonIcono("editar", "Corregir este ingreso", `editarIngreso(${c.id})`)}
+          ${puedeEliminar ? botonIcono("borrar", "Eliminar este ingreso", `eliminarIngreso(${c.id})`) : ""}</td></tr>`).join("")
+        || '<tr><td colspan="7" class="text-secondary">Todavía no hay ingresos</td></tr>';
+      $("tablaEgresos").innerHTML = egresos.map((e) => `
+        <tr><td>${seguro(e.inmueble)}</td><td>${CATEGORIA[e.categoria]}</td><td>${seguro(e.numero_factura)}</td>
+        <td>${fechaCorta(e.fecha_egreso)}</td><td>${usd(e.monto)}</td><td>${chipAsume(e.asumido_por)}</td>
+        <td class="acciones">${e.tiene_comprobante ? `<a class="btn btn-borde" href="${API}/egresos/${e.id}/comprobante">Ver factura</a>` : '<span class="text-secondary small">Sin archivo</span>'}
+          ${botonIcono("editar", "Corregir este egreso", `editarEgreso(${e.id})`)}
+          ${puedeEliminar ? botonIcono("borrar", "Eliminar este egreso", `eliminarEgreso(${e.id})`) : ""}</td></tr>`).join("")
+        || '<tr><td colspan="7" class="text-secondary">Todavía no hay egresos</td></tr>';
+    }
+
+    // ---------- Ingresos ----------
+    function llenarContratos() {
+      const f = val("filtroInmueble");
+      const lista = contratos.filter((c) => !f || String(c.id_inmueble) === f);
+      $("c_contrato").innerHTML = opciones(lista, "id", "texto");
+      $("c_sinContrato").hidden = lista.length > 0;
+      sugerirMonto();
+    }
+    function sugerirMonto() {   // propone el valor del contrato: la persona solo confirma
+      const c = contratos.find((x) => String(x.id) === val("c_contrato"));
+      if (c) $("c_monto").value = val("c_concepto") === "GARANTIA" ? c.monto_garantia : c.valor_mensual;
+    }
+    function fechasHoy() {
+      const d = new Date();
+      $("c_mes").value = d.getMonth() + 1;
+      $("c_anio").value = d.getFullYear();
+      $("c_fecha").value = hoy();
+    }
+    function modoIngreso(cobro) {   // el mismo formulario sirve para registrar y para corregir
+      $("c_id").value = cobro ? cobro.id : "";
+      $("c_contrato").disabled = !!cobro;
+      $("tituloCobro").textContent = cobro ? `Corregir ingreso I-${String(cobro.id).padStart(4, "0")}` : "Registrar ingreso";
+      $("btnCobro").textContent = cobro ? "Guardar cambios" : "Guardar ingreso";
+      Validacion.limpiar($("formCobro"));
+    }
+    function abrirIngreso() {
+      $("formCobro").reset(); modoIngreso(null); llenarContratos(); fechasHoy();
+      $("bloqueMes").hidden = $("bloqueAnio").hidden = false;
+      mostrarTarjeta("tarjetaCobro");
+    }
+    function editarIngreso(id) {
+      const c = cobros.find((x) => x.id === id);
+      if (!c) return;
+      modoIngreso(c);
+      // el contrato puede estar fuera del filtro o vencido: se agrega a la lista para mostrarlo
+      $("c_contrato").innerHTML = `<option value="${c.id_contrato_trad}">${seguro(c.inmueble)} · ${seguro(c.inquilino)}</option>`;
+      $("c_concepto").value = c.concepto;
+      $("bloqueMes").hidden = $("bloqueAnio").hidden = c.concepto === "GARANTIA";
+      $("c_mes").value = c.mes; $("c_anio").value = c.anio;
+      $("c_monto").value = c.monto; $("c_fecha").value = c.fecha_pago; $("c_obs").value = c.observacion || "";
+      mostrarTarjeta("tarjetaCobro");
+    }
+
+    // ---------- Eliminar un ingreso o un egreso guardado ----------
+    async function eliminarIngreso(id) {
+      const c = cobros.find((x) => x.id === id);
+      const que = c.concepto === "GARANTIA" ? "la garantía" : `la renta de ${MESES[c.mes - 1]} ${c.anio}`;
+      if (!await confirmar({ titulo: "¿Eliminar este ingreso?",
+        texto: `Se borra el cobro de ${que} de ${c.inquilino} por ${usd(c.monto)}. Queda anotado en la bitácora.` })) return;
+      try { await api("DELETE", `/cobros/${id}`); mostrarMensaje("Ingreso eliminado", "success"); cargar(); }
+      catch (err) { mostrarMensaje(err.message); }
+    }
+    async function eliminarEgreso(id) {
+      const e = egresos.find((x) => x.id === id);
+      if (!await confirmar({ titulo: "¿Eliminar este egreso?",
+        texto: `Se borra el gasto de ${CATEGORIA[e.categoria].toLowerCase()} de ${e.inmueble} por ${usd(e.monto)}. Queda anotado en la bitácora.` })) return;
+      try { await api("DELETE", `/egresos/${id}`); mostrarMensaje("Egreso eliminado", "success"); cargar(); }
+      catch (err) { mostrarMensaje(err.message); }
+    }
+
+    // ---------- Corregir un egreso ya guardado ----------
+    function editarEgreso(id) {
+      const e = egresos.find((x) => x.id === id);
+      if (!e) return;
+      Validacion.limpiar($("formEgreso"));
+      $("g_id").value = e.id;
+      $("tituloEgreso").textContent = `Corregir egreso · ${e.inmueble}`;
+      $("g_inmueble").value = e.id_inmueble; $("g_categoria").value = e.categoria;
+      $("g_fecha").value = e.fecha_egreso; $("g_monto").value = e.monto;
+      $("g_factura").value = e.numero_factura || ""; $("g_desc").value = e.descripcion || "";
+      $("g_archivo").value = "";
+      $("g_tieneArchivo").textContent = e.tiene_comprobante
+        ? "Ya tiene un comprobante. Elija un archivo solo si quiere reemplazarlo." : "Todavía no tiene comprobante.";
+      mostrarTarjeta("tarjetaEgreso");
+    }
+    $("g_archivo").addEventListener("change", (e) => {
+      const mal = Validacion.errorArchivo(e.target);
+      if (mal) e.target.value = "";
+      Validacion.pintar(e.target, mal);
+    });
+    $("formEgreso").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!Validacion.formValido(e.target)) return;
+      const datos = new FormData();
+      datos.append("id_inmueble", val("g_inmueble")); datos.append("categoria", val("g_categoria"));
+      datos.append("fecha_egreso", val("g_fecha")); datos.append("monto", val("g_monto"));
+      datos.append("numero_factura", val("g_factura").trim()); datos.append("descripcion", val("g_desc").trim());
+      if ($("g_archivo").files[0]) datos.append("comprobante", $("g_archivo").files[0]);
+      try {
+        await apiArchivo(`/egresos/${val("g_id")}`, datos, "PUT");
+        mostrarTarjeta("tarjetaEgreso", false);
+        mostrarMensaje("Egreso corregido", "success"); cargar();
+      } catch (err) { Validacion.mostrarError(e.target, err); }
+    });
+
+    $("c_contrato").addEventListener("change", sugerirMonto);
+    $("c_concepto").addEventListener("change", (e) => {
+      const garantia = e.target.value === "GARANTIA";
+      $("bloqueMes").hidden = garantia;
+      $("bloqueAnio").hidden = garantia;
+      sugerirMonto();
+    });
+    $("formCobro").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const corrigiendo = !!val("c_id");
+        await api(corrigiendo ? "PUT" : "POST", corrigiendo ? `/cobros/${val("c_id")}` : "/cobros", {
+          id_contrato_trad: Number(val("c_contrato")), concepto: val("c_concepto"), monto: val("c_monto"),
+          mes: val("c_mes"), anio: val("c_anio"), fecha_pago: val("c_fecha"), observacion: val("c_obs"),
+        });
+        e.target.reset(); modoIngreso(null); fechasHoy();
+        $("bloqueMes").hidden = $("bloqueAnio").hidden = false;
+        mostrarTarjeta("tarjetaCobro", false);
+        mostrarMensaje(corrigiendo ? "Ingreso corregido" : "Ingreso registrado", "success"); llenarContratos(); cargar();
+      } catch (err) { Validacion.mostrarError(e.target, err); }
+    });
+
+    // ---------- Egresos en varias filas (INC-15) ----------
+    function pintarPendientes() {
+      Validacion.pintar($("bloquePendientes"), "");
+      $("bloquePendientes").hidden = !pendientes.length;
+      $("pendientes").innerHTML = pendientes.map((p, n) => `
+        <tr class="pendiente ${n === editando ? "editando" : ""}">
+          <td>${seguro(p.nombreInmueble)}</td><td>${CATEGORIA[p.categoria]}</td><td>${seguro(p.numero_factura)}</td>
+          <td>${fechaCorta(p.fecha_egreso)}</td><td>${usd(p.monto)}</td>
+          <td class="small">${p.archivo ? seguro(p.archivo.name) : '<span class="text-secondary">—</span>'}</td>
+          <td class="small">${seguro(p.descripcion)} ${chipAsume(p.asume)}</td>
+          <td class="acciones">
+            ${botonIcono("editar", "Corregir este egreso", `editarFila(${n})`)}
+            ${botonIcono("borrar", "Quitar de la lista", `quitarFila(${n})`)}
+          </td>
+        </tr>`).join("");
+      const total = pendientes.reduce((s, p) => s + Number(p.monto), 0);
+      $("resumenPendientes").innerHTML = pendientes.length
+        ? `<b>${pendientes.length}</b> egreso${pendientes.length > 1 ? "s" : ""} por guardar · Total <b>${usd(total)}</b>`
+        : "Todavía no hay egresos en la lista.";
+      $("btnGuardarEgresos").disabled = $("btnVaciar").disabled = !pendientes.length;
+      $("btnGuardarEgresos").textContent = pendientes.length ? `Guardar egresos (${pendientes.length})` : "Guardar egresos";
+    }
+
+    function limpiarFila() {
+      ["e_factura", "e_monto", "e_desc", "e_archivo"].forEach((c) => ($(c).value = ""));
+      $("e_fecha").value = hoy();
+      Validacion.limpiar($("formFila"));
+    }
+
+    // Botón cuadrado: + agrega a la lista; mientras se corrige una fila es ✓ (listo)
+    function modoFila() {
+      const corrigiendo = editando !== null;
+      $("btnFila").innerHTML = corrigiendo ? ICONO.listo : ICONO.mas;
+      $("btnFila").className = "btn-cuadro " + (corrigiendo ? "listo" : "agregar");
+      const t = corrigiendo ? "Listo: guardar la corrección en la lista" : "Agregar a la lista";
+      $("btnFila").title = t; $("btnFila").setAttribute("aria-label", t);
+      $("btnCancelarFila").hidden = !corrigiendo;
+    }
+
+    // + / ✓ o Enter: el egreso pasa a la lista (todavía no se guarda en la base)
+    $("formFila").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const i = inmuebles.find((x) => String(x.id) === val("e_inmueble"));
+      const fila = {
+        id_inmueble: val("e_inmueble"), nombreInmueble: i ? i.nombre : "", categoria: val("e_categoria"),
+        numero_factura: val("e_factura").trim(), fecha_egreso: val("e_fecha"), monto: val("e_monto"),
+        descripcion: val("e_desc").trim(), archivo: $("e_archivo").files[0] || null,
+        asume: asume(val("e_inmueble"), val("e_categoria")),
+      };
+      if (editando !== null) pendientes[editando] = fila; else pendientes.push(fila);
+      editando = null;
+      modoFila(); pintarPendientes(); limpiarFila();
+      $("e_monto").focus();
+    });
+
+    // Lápiz: los datos de la fila suben al formulario; se corrigen y se confirma con ✓
+    function editarFila(n) {
+      const p = pendientes[n];
+      editando = n;
+      $("e_inmueble").value = p.id_inmueble; $("e_categoria").value = p.categoria;
+      $("e_factura").value = p.numero_factura; $("e_fecha").value = p.fecha_egreso;
+      $("e_monto").value = p.monto; $("e_desc").value = p.descripcion;
+      if (p.archivo) { const dt = new DataTransfer(); dt.items.add(p.archivo); $("e_archivo").files = dt.files; }
+      else $("e_archivo").value = "";
+      Validacion.limpiar($("formFila"));
+      modoFila(); pintarPendientes(); avisoAsume();
+      $("formFila").scrollIntoView({ behavior: "smooth", block: "center" });
+      $("e_monto").focus({ preventScroll: true });
+    }
+    function cancelarEdicion() { editando = null; modoFila(); pintarPendientes(); limpiarFila(); }
+    async function quitarFila(n) {
+      const p = pendientes[n];
+      if (!await confirmar({ titulo: "¿Quitar este egreso de la lista?", si: "Sí, quitar",
+        texto: `${CATEGORIA[p.categoria]} de ${p.nombreInmueble} por ${usd(p.monto)}. Todavía no se había guardado.` })) return;
+      if (editando === n) { editando = null; limpiarFila(); } else if (editando !== null && n < editando) editando--;
+      pendientes.splice(n, 1); modoFila(); pintarPendientes();
+    }
+    async function vaciarLista() {
+      if (await confirmar({ titulo: "¿Vaciar la lista?", si: "Sí, vaciar", texto: "Se quitan todos los egresos de la lista. Todavía no se han guardado." })) { pendientes = []; editando = null; modoFila(); pintarPendientes(); limpiarFila(); }
+    }
+
+    // Un solo «Guardar»: se envían todas las filas juntas; se guardan todas o ninguna
+    async function guardarEgresos() {
+      if (!pendientes.length) return;
+      const datos = new FormData();
+      datos.append("filas", JSON.stringify(pendientes.map((p) => ({
+        id_inmueble: p.id_inmueble, categoria: p.categoria, numero_factura: p.numero_factura,
+        fecha_egreso: p.fecha_egreso, monto: p.monto, descripcion: p.descripcion }))));
+      pendientes.forEach((p, n) => p.archivo && datos.append(`comprobante_${n}`, p.archivo));
+      $("btnGuardarEgresos").disabled = true;
+      try {
+        const r = await apiArchivo("/egresos/lote", datos);
+        pendientes = []; editando = null; modoFila(); pintarPendientes(); limpiarFila();
+        mostrarMensaje(`${r.guardados} egreso${r.guardados > 1 ? "s" : ""} guardado${r.guardados > 1 ? "s" : ""}`, "success");
+        cargar();
+      } catch (err) {   // el aviso va arriba de la lista por guardar («Fila 2: ...»)
+        Validacion.pintar($("bloquePendientes"), err.message);
+        $("btnGuardarEgresos").disabled = false;
+      }
+    }
+    window.addEventListener("beforeunload", (e) => { if (pendientes.length) { e.preventDefault(); e.returnValue = ""; } });
+
+    $("e_archivo").addEventListener("change", (e) => {   // tipo y tamaño, apenas se elige
+      const mal = Validacion.errorArchivo(e.target);
+      if (mal) e.target.value = "";
+      Validacion.pintar(e.target, mal);
+    });
+    $("e_inmueble").addEventListener("change", avisoAsume);
+    $("e_categoria").addEventListener("change", avisoAsume);
+    $("filtroInmueble").addEventListener("change", () => {
+      if (val("filtroInmueble")) { $("e_inmueble").value = val("filtroInmueble"); avisoAsume(); }
+      llenarContratos(); cargar();
+    });
+
+    (async () => {
+      const yo = await cargarMenu();
+      if (!yo) return;
+      $("c_mes").innerHTML = MESES.map((m, i) => `<option value="${i + 1}">${m.charAt(0).toUpperCase() + m.slice(1)}</option>`).join("");
+      fechasHoy();
+      $("e_fecha").value = hoy();
+      modoFila();
+      const [listaInm, listaCon] = await Promise.all([api("GET", "/inmuebles"), api("GET", "/contratos/tradicionales")]);
+      inmuebles = listaInm;
+      $("filtroInmueble").innerHTML += opciones(inmuebles, "id", "nombre");
+      $("e_inmueble").innerHTML = $("g_inmueble").innerHTML = opciones(inmuebles, "id", "nombre");
+      $("g_categoria").innerHTML = $("e_categoria").innerHTML;
+      contratos = listaCon.filter((c) => c.estado !== "ANULADO")
+        .map((c) => ({ ...c, texto: `${c.inmueble} · ${c.inquilino} (${fechaCorta(c.fecha_inicio)} al ${fechaCorta(c.fecha_fin)})` }));
+      llenarContratos();
+      avisoAsume();
+      cargar();
+    })();
+  </script>
+</body>
+</html>

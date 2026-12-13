@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="css/estilos.css">
+  <title>Iniciar sesión · Gestión Inmobiliaria</title>
+</head>
+<body>
+  <!-- PANT-01 / LOGIN-01 a LOGIN-05 · RF-01 -->
+  <main class="px-3">
+    <div class="tarjeta login p-4">
+      <div class="logo-gi">GI</div>
+      <h1 class="h4 fw-bold text-center mb-1">Gestión Inmobiliaria</h1>
+      <p class="text-center text-secondary mb-3">Ingresa con tu usuario y contraseña</p>
+      <div id="mensaje" hidden></div>
+      <form id="formLogin">
+        <div class="mb-3">
+          <label class="form-label" for="usuario">Usuario</label>
+          <input class="form-control" id="usuario" placeholder="Escribe tu usuario" autocomplete="username" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="contrasena">Contraseña</label>
+          <input class="form-control" id="contrasena" type="password" placeholder="Escribe tu contraseña" autocomplete="current-password" required>
+        </div>
+        <button class="btn btn-inmo w-100" type="submit">Ingresar</button>
+      </form>
+      <p class="text-center text-secondary small mt-3 mb-0">¿Olvidaste tu contraseña? Pide ayuda al administrador del sistema.</p>
+    </div>
+
+  </main>
+  <script src="bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="js/cliente_http/api.js"></script>
+  <script src="js/validacion.js"></script>
+  <script>
+    document.getElementById("formLogin").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        await api("POST", "/auth/login", {
+          usuario: document.getElementById("usuario").value,
+          contrasena: document.getElementById("contrasena").value,
+        });
+        location.href = "inicio.html";
+      } catch (err) {
+        mostrarMensaje(err.message);   // LOGIN-05 Error de acceso
+      }
+    });
+  </script>
+</body>
+</html>

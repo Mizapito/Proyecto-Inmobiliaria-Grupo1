@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="css/estilos.css">
+  <title>Inventario · Gestión Inmobiliaria</title>
+</head>
+<body>
+  <!-- PROP-04 · RF-11 bienes con historial, RF-12 valor total e inversión -->
+  <div id="menu"></div>
+  <main class="contenido">
+    <h1 class="titulo">Inventario</h1>
+    <p class="subtitulo" id="subtitulo">Bienes de tus inmuebles amoblados. Nada se borra: dar de baja guarda el historial.</p>
+    <div id="mensaje" hidden></div>
+
+    <section class="tarjeta">
+      <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+        <div><label class="form-label" for="inmueble">Inmueble</label><select class="form-select" id="inmueble" style="min-width:260px"></select></div>
+        <button class="btn btn-acento" disabled title="Se construye en el Incremento 2 (RF-13)">Generar acta de entrega (PDF) · I2</button>
+      </div>
+      <div class="row g-3 mb-3" id="totales"></div>
+      <div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="verBajas"><label class="form-check-label small" for="verBajas">Mostrar también los bienes dados de baja</label></div>
+      <div class="table-responsive"><table class="tabla">
+        <thead><tr><th>Descripción</th><th>Cant.</th><th>Estado</th><th>Valor unitario</th><th>Total</th><th></th></tr></thead>
+        <tbody id="tabla"></tbody></table></div>
+    </section>
+
+    <section class="tarjeta" id="tarjetaForm" hidden>
+      <h2 id="tituloForm">Agregar bien</h2>
+      <form id="formBien" class="row g-3">
+        <input type="hidden" id="idBien">
+        <div class="col-md-3"><label class="form-label">Descripción *</label><input class="form-control" id="descripcion" required maxlength="200"></div>
+        <div class="col-md-3"><label class="form-label">Cantidad *</label><input class="form-control" type="number" min="0" id="cantidad" data-entero required value="1"></div>
+        <div class="col-md-3"><label class="form-label">Estado físico *</label><select class="form-select" id="estado_fisico">
+          <option value="NUEVO">Nuevo</option><option value="BUENO">Bueno</option><option value="REGULAR">Regular</option><option value="DANADO">Dañado</option><option value="FALTANTE">Faltante</option></select></div>
+        <div class="col-md-3"><label class="form-label">Valor unitario (USD) *</label><input class="form-control" type="number" min="0" step="0.01" id="valor_unitario" required></div>
+        <div class="col-12" id="bloqueObs" hidden><label class="form-label">Motivo del cambio</label><input class="form-control" id="observacion" placeholder="Ej: se rompió una pata"></div>
+        <div class="col-12 d-flex justify-content-end gap-2">
+          <button type="button" class="btn btn-cancelar" id="btnCancelarBien" onclick="nuevoBien()" hidden>Cancelar</button>
+          <button type="submit" class="btn-cuadro agregar" id="btnGuardar" title="Agregar el bien" aria-label="Agregar el bien"></button></div>
+      </form>
+    </section>
+
+    <section class="tarjeta" id="tarjetaHistorial" hidden>
+      <div class="d-flex justify-content-between"><h2 id="tituloHistorial">Historial del bien</h2>
+        <button class="btn btn-borde" onclick="mostrarTarjeta('tarjetaHistorial', false)">Cerrar</button></div>
+      <div class="table-responsive"><table class="tabla"><thead><tr><th>Fecha</th><th>Acción</th><th>Cantidad</th><th>Estado</th><th>Valor</th><th>Usuario</th><th>Motivo</th></tr></thead>
+        <tbody id="tablaHistorial"></tbody></table></div>
+    </section>
+    <div class="pie-pantalla">PROP-04 · Inventario</div>
+  </main>
+
+  <script src="bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="js/cliente_http/api.js"></script>
+  <script src="js/menu.js"></script>
+  <script src="js/proceso.js"></script>
+  <script src="js/validacion.js"></script>
+  <script>
+    let bienes = [], puedeEditar = false;
+    const CAMPOS = ["descripcion", "cantidad", "estado_fisico", "valor_unitario"];
+    const ESTADO = { NUEVO: ["Nuevo", "chip-verde"], BUENO: ["Bueno", "chip-verde"], REGULAR: ["Regular", "chip-ambar"],
+                     DANADO: ["Dañado", "chip-rojo"], FALTANTE: ["Faltante", "chip-gris"] };
+    const chipEstado = (e) => e ? `<span class="chip ${ESTADO[e][1]}">${ESTADO[e][0]}</span>` : "";
+    const idInmueble = () => document.getElementById("inmueble").value;
+    const cambio = (a, b, f = (x) => x) => (a === null || a === undefined ? (b == null ? "" : f(b)) : `${f(a)} → ${b == null ? "—" : f(b)}`);
+    const kpi = (t, v, nota, clase = "") => `<div class="col-md-4"><div class="kpi"><div class="etiqueta">${t}</div><div class="valor ${clase}">${v}</div><div class="nota">${nota}</div></div></div>`;
+
+    async function cargar() {
+      if (!idInmueble()) {
+        document.getElementById("tabla").innerHTML = '<tr><td colspan="6" class="text-secondary">No hay inmuebles amoblados</td></tr>';
+        return;
+      }
+      const todos = document.getElementById("verBajas").checked ? "?todos=1" : "";
+      const inv = await api("GET", `/inmuebles/${idInmueble()}/inventario${todos}`);
+      bienes = inv.bienes;
+      document.getElementById("totales").innerHTML =
+        kpi("Precio del inmueble", usd(inv.precio_inmueble), "&nbsp;") +
+        kpi("Valor del inventario", usd(inv.valor_inventario), "Solo bienes activos") +
+        kpi("Inversión total", usd(inv.inversion_total), "Precio + inventario", "valor-teal");
+      document.getElementById("tabla").innerHTML = bienes.map((b) => `
+        <tr class="${b.activo ? "" : "de-baja"}">
+          <td>${seguro(b.descripcion)}</td><td>${b.cantidad}</td><td>${chipEstado(b.estado_fisico)}</td>
+          <td>${usd(b.valor_unitario)}</td><td>${usd(b.valor_total)}</td>
+          <td class="acciones">
+            ${puedeEditar && b.activo ? botonIcono("editar", "Editar este bien", `editarBien(${b.id})`)
+              + botonIcono("borrar", "Dar de baja este bien", `baja(${b.id})`) : ""}
+            ${botonIcono("historial", "Ver el historial de cambios", `historial(${b.id})`)}</td>
+        </tr>`).join("") || '<tr><td colspan="6" class="text-secondary">Todavía no hay bienes</td></tr>';
+    }
+
+    // Botón cuadrado: + agrega un bien; al editar es ✓ (listo) y aparece «Cancelar»
+    function modoBien(editar) {
+      const b = document.getElementById("btnGuardar"), t = editar ? "Listo: guardar los cambios del bien" : "Agregar el bien";
+      b.innerHTML = editar ? ICONO.listo : ICONO.mas;
+      b.className = "btn-cuadro " + (editar ? "listo" : "agregar");
+      b.title = t; b.setAttribute("aria-label", t);
+      document.getElementById("btnCancelarBien").hidden = !editar;
+    }
+
+    function nuevoBien() {
+      document.getElementById("formBien").reset();
+      document.getElementById("idBien").value = "";
+      document.getElementById("tituloForm").textContent = "Agregar bien";
+      modoBien(false);
+      document.getElementById("bloqueObs").hidden = true;
+    }
+
+    function editarBien(id) {
+      const b = bienes.find((x) => x.id === id);
+      nuevoBien();
+      document.getElementById("idBien").value = b.id;
+      document.getElementById("tituloForm").textContent = "Editar bien · " + b.descripcion;
+      modoBien(true);
+      document.getElementById("bloqueObs").hidden = false;
+      CAMPOS.forEach((c) => (document.getElementById(c).value = b[c]));
+      mostrarTarjeta("tarjetaForm");
+    }
+
+    document.getElementById("formBien").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const datos = { observacion: document.getElementById("observacion").value };
+      CAMPOS.forEach((c) => (datos[c] = document.getElementById(c).value));
+      const id = document.getElementById("idBien").value;
+      try {
+        if (id) await api("PUT", `/inventario/${id}`, datos);
+        else await api("POST", `/inmuebles/${idInmueble()}/inventario`, datos);
+        mostrarMensaje(id ? "Bien actualizado" : "Bien agregado", "success");
+        nuevoBien();
+        cargar();
+      } catch (err) { Validacion.mostrarError(e.target, err); }
+    });
+
+    async function baja(id) {
+      const b = bienes.find((x) => x.id === id);
+      const motivo = await confirmar({ titulo: `¿Dar de baja «${b ? b.descripcion : "este bien"}»?`, si: "Sí, dar de baja",
+        texto: "El bien sale del inventario pero no se borra: queda en su historial.", motivo: "Motivo de la baja (opcional)" });
+      if (motivo === null) return;
+      try { await api("PUT", `/inventario/${id}/baja`, { observacion: motivo }); mostrarMensaje("Bien dado de baja", "success"); cargar(); }
+      catch (err) { mostrarMensaje(err.message); }
+    }
+
+    async function historial(id) {
+      const b = bienes.find((x) => x.id === id);
+      const filas = await api("GET", `/inventario/${id}/historial`);
+      document.getElementById("tituloHistorial").textContent = "Historial · " + (b ? b.descripcion : "");
+      document.getElementById("tablaHistorial").innerHTML = filas.map((h) => `
+        <tr><td>${fechaCorta(h.fecha_cambio)} ${h.fecha_cambio.slice(11, 16)}</td><td>${h.accion.charAt(0) + h.accion.slice(1).toLowerCase()}</td>
+        <td>${cambio(h.cantidad_anterior, h.cantidad_nueva)}</td><td>${cambio(h.estado_anterior, h.estado_nuevo, chipEstado)}</td>
+        <td>${cambio(h.valor_anterior, h.valor_nuevo, usd)}</td><td>${seguro(h.usuario)}</td><td>${seguro(h.observacion)}</td></tr>`).join("");
+      mostrarTarjeta("tarjetaHistorial");
+    }
+
+    document.getElementById("inmueble").addEventListener("change", () => { nuevoBien(); cargar(); });
+    modoBien(false);   // el botón + aparece desde que se abre la pantalla
+    document.getElementById("verBajas").addEventListener("change", cargar);
+
+    (async () => {
+      const yo = await cargarMenu();
+      if (!yo) return;
+      const amoblados = (await api("GET", "/inmuebles")).filter((i) => i.es_amoblado);
+      document.getElementById("inmueble").innerHTML = amoblados.map((i) => `<option value="${i.id}">${seguro(i.nombre)} (amoblado)</option>`).join("");
+      const pedido = new URLSearchParams(location.search).get("inmueble");
+      if (pedido && amoblados.some((i) => String(i.id) === pedido)) document.getElementById("inmueble").value = pedido;
+      puedeEditar = yo.rol !== "CONTADOR";   // el contador solo consulta
+      document.getElementById("tarjetaForm").hidden = !puedeEditar || !amoblados.length;
+      if (!puedeEditar) document.getElementById("subtitulo").textContent = "Consulta del inventario de los inmuebles amoblados de tus propietarios.";
+      cargar();
+    })();
+  </script>
+</body>
+</html>
