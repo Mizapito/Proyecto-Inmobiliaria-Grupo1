@@ -1,0 +1,23 @@
+CV-07 · 07/12/2026 15:15 · docker compose exec backend python -m pytest -v tests/test_cv07_confidencialidad.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-8.4.2, pluggy-1.7.0 -- /usr/local/bin/python
+rootdir: /app
+configfile: pytest.ini
+collecting ... collected 6 items
+
+tests/test_cv07_confidencialidad.py::test_cada_propietario_ve_solo_lo_suyo PASSED [ 16%]
+tests/test_cv07_confidencialidad.py::test_copropietaria_ve_el_inmueble_compartido PASSED [ 33%]
+tests/test_cv07_confidencialidad.py::test_contadora_ve_solo_propietarios_asignados PASSED [ 50%]
+tests/test_cv07_confidencialidad.py::test_admin_ve_todo PASSED           [ 66%]
+tests/test_cv07_confidencialidad.py::test_url_directa_a_inmueble_ajeno_responde_403 PASSED [ 83%]
+tests/test_cv07_confidencialidad.py::test_no_puede_modificar_inmueble_ajeno PASSED [100%]
+
+============================== 6 passed in 8.32s ===============================
+
+Paso 2 (manual) · 07/12/2026 15:17 · sesión de Carlos Pérez, URL directa al inmueble de Jorge Vera
+GET /api/v1/inmuebles/3 (Suite Guayaquil)
+{"error":"No tiene permiso para esta acci\u00f3n"}
+  -> HTTP 403
+GET /api/v1/inmuebles con la sesión de Carlos (lista de nombres):
+  - Casa Quito Norte
+  - Departamento Cumbayá

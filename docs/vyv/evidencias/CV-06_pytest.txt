@@ -1,0 +1,23 @@
+CV-06 · 07/12/2026 15:15 · docker compose exec backend python -m pytest -v tests/test_cv06_acceso_roles.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-8.4.2, pluggy-1.7.0 -- /usr/local/bin/python
+rootdir: /app
+configfile: pytest.ini
+collecting ... collected 8 items
+
+tests/test_cv06_acceso_roles.py::test_sin_sesion_responde_401 PASSED     [ 12%]
+tests/test_cv06_acceso_roles.py::test_login_correcto_devuelve_rol PASSED [ 25%]
+tests/test_cv06_acceso_roles.py::test_login_con_clave_mala_responde_401 PASSED [ 37%]
+tests/test_cv06_acceso_roles.py::test_contrasenas_guardadas_con_bcrypt PASSED [ 50%]
+tests/test_cv06_acceso_roles.py::test_solo_el_admin_gestiona_usuarios PASSED [ 62%]
+tests/test_cv06_acceso_roles.py::test_admin_crea_y_desactiva_contador PASSED [ 75%]
+tests/test_cv06_acceso_roles.py::test_identificacion_repetida_responde_409 PASSED [ 87%]
+tests/test_cv06_acceso_roles.py::test_login_queda_en_bitacora PASSED     [100%]
+
+============================== 8 passed in 8.16s ===============================
+
+Paso 4 (manual) · 07/12/2026 15:20 · navegador a 1366 px, http://localhost:8080
+- admin.sistema: menú Inicio, Usuarios, Inmuebles, Contratos, Inventario, Inquilinos, Administradores externos, Cobros y egresos (Reportes y Avisos en gris, I2). Captura: CV-06_menu_administrador.jpg
+- carlos.perez: menú sin Usuarios; ve solo Casa Quito Norte y Departamento Cumbayá. Captura: CV-06_menu_propietario.jpg
+- ana.torres: menú sin Usuarios; aviso "Tienes 1 propietario(s) asignado(s): Carlos Pérez". Captura: CV-06_menu_contadora.jpg
+- ana.torres abre /usuarios.html por URL directa: la página la devuelve a /inicio.html (GET /api/v1/usuarios con su sesión -> HTTP 403).
